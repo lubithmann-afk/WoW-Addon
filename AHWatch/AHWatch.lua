@@ -57,7 +57,7 @@ local P = {
     -- fast never pushed back at 0.5s; it still slows down if the server objects)
     DEFAULT_GAP = 1.5, MIN_GAP = 0.25, MAX_GAP = 10, lastSearchAt = 0, pauseUntil = 0, goodStreak = 0,
     lastChecked = {},              -- itemID -> when it was last checked on the AH (the watch list's "3s ago")
-    P.MIN_BATCH = 2, P.MAX_BATCH = 20,
+    MIN_BATCH = 2, MAX_BATCH = 20,
     MAX_WATCH = 20, watchOffset = 0,   -- watch list holds 20; 7 rows show, scroll for the rest
 }
 
