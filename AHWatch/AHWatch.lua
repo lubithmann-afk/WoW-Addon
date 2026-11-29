@@ -381,6 +381,9 @@ local function IsBadListing(auctionID)
 end
 
 local IsContested   -- (learning, further down)
+-- Manual purchase guardrails: do not buy singleton listings, and never request
+-- more than twenty units in one action. Commodity prices can aggregate sellers.
+local MIN_BATCH, MAX_BATCH = 2, 20
 
 local function Plan(w)
     local r = runtime[w.itemID]
@@ -406,7 +409,7 @@ local function Plan(w)
                 summary.underCost = summary.underCost + row.quantity * row.unitPrice
                 if not stopped then
                     local canAfford = math.floor((budget - total) / row.unitPrice)
-                    local take = math.min(row.quantity, canAfford, want - qty)
+                    local take = row.quantity >= MIN_BATCH and math.min(row.quantity, canAfford, want - qty, MAX_BATCH - qty) or 0
                     if take > 0 then
                         qty = qty + take
                         total = total + take * row.unitPrice
@@ -414,19 +417,19 @@ local function Plan(w)
                     if take < row.quantity or qty >= want then stopped = true end
                     -- Contested item: one listing per press - a smaller buy is less likely
                     -- to be beaten by someone taking part of it first
-                    if qty > 0 and contested then stopped = true end
+                    if qty >= MIN_BATCH and contested then stopped = true end
                 end
             end
         end
         summary.afford = qty
-        if qty > 0 then return { kind = "commodity", qty = qty, total = total }, summary end
+        if qty >= MIN_BATCH then return { kind = "commodity", qty = qty, total = total }, summary end
         return nil, summary
     end
 
     local best, left = nil, budget
     for _, row in ipairs(r.rows) do
         local unit = row.buyout / math.max(row.quantity, 1)
-        if unit <= max and not row.own and not IsBadListing(row.auctionID) then
+        if unit <= max and not row.own and row.quantity >= MIN_BATCH and row.quantity <= MAX_BATCH and not IsBadListing(row.auctionID) then
             summary.under = summary.under + row.quantity
             summary.underCost = summary.underCost + row.buyout
             -- Listings are bought whole, so skip stacks bigger than what's still wanted
@@ -803,6 +806,7 @@ end
 
 local function Buy(w, plan, auto, manual, second)
     if plan.kind == "commodity" then
+        if not plan.qty or plan.qty < MIN_BATCH or plan.qty > MAX_BATCH then return false end
         purchase = { itemID = w.itemID, qty = plan.qty, max = MaxPriceFor(w), name = w.name, expected = plan.total,
             auto = auto, w = w, manual = manual }
         SetState("pricing")
@@ -1052,10 +1056,10 @@ function P.QuoteFromScan(w, minPrice)
     -- Sized to this item's usual deal (a bit under, so the check isn't too
     -- big), or 1 if it hasn't had a deal yet. (The cheapest listing seen in a
     -- search was often a big normal listing, so the check came back too high.)
-    local qty = w.dealQty and math.max(1, math.floor(w.dealQty * 0.8)) or 1
+    local qty = w.dealQty and math.max(MIN_BATCH, math.floor(w.dealQty * 0.8)) or MIN_BATCH
     if w.maxQty and w.maxQty > 0 then qty = math.min(qty, w.maxQty - (w.bought or 0)) end
-    qty = math.min(qty, math.floor(Budget() / minPrice))
-    if qty < 1 then return false end
+    qty = math.min(qty, MAX_BATCH, math.floor(Budget() / minPrice))
+    if qty < MIN_BATCH then return false end
     lastSource = "watch"
     DealOpened(w.itemID)
     if Buy(w, { kind = "commodity", qty = qty, total = qty * minPrice }, true) then
