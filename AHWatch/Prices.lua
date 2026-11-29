@@ -514,6 +514,9 @@ end
 
 function ns.RecordRows(itemID, rows, isCommodity)
     local low, qty = nil, 0
+    -- Remember the lowest observed non-singleton, non-owned listing separately.
+    -- Do not infer the seller behind aggregated commodity price levels.
+    local nonSingleton = nil
     local units = {}
     for _, r in ipairs(rows or {}) do
         local q = r.quantity or 1
@@ -521,10 +524,15 @@ function ns.RecordRows(itemID, rows, isCommodity)
         -- Your own listings don't count: posting a big stack shouldn't move
         -- the price you're basing your own decisions on
         if unit and unit > 0 and not r.own then
+            if q >= 2 and (not nonSingleton or unit < nonSingleton) then nonSingleton = unit end
             if not low or unit < low then low = unit end
             qty = qty + q
             table.insert(units, { unit, q })
         end
+    end
+    if nonSingleton and type(AHWatchDB) == "table" then
+        AHWatchDB.nonSingletonLast = AHWatchDB.nonSingletonLast or {}
+        AHWatchDB.nonSingletonLast[itemID] = { math.floor(nonSingleton + 0.5), time() }
     end
     if low and qty > 0 then
         table.sort(units, function(a, b) return a[1] < b[1] end)
@@ -1371,22 +1379,10 @@ end
 
 local function AddPriceLines(tt, itemID)
     if not itemID then return end
-    local it = runtimeItems[itemID]
-    if not it or not it.l then return end
-    tt:AddLine("AH Watch", 0.2, 0.8, 1)
-    tt:AddDoubleLine("  Latest:", Money(it.l[2]) .. "  |cffaaaaaa(" .. it.l[4] .. " listed, " .. Ago(it.l[1]) .. ")|r",
-        1, 1, 1, 1, 1, 1)
-    local bait = ns.GetBait(itemID)
-    if bait then
-        tt:AddDoubleLine("  |cffffcc00Possible bait:|r", string.format("%d at %s  |cffaaaaaa(real supply from %s)|r",
-            bait.qty, Money(bait.low), Money(bait.floor)), 1, 1, 1, 1, 1, 1)
-    end
-    local typical, days = ns.GetTypicalPrice(itemID)
-    if typical then
-        tt:AddDoubleLine("  Average:", Money(typical) .. "  |cffaaaaaa(" .. days .. " trusted day" .. (days == 1 and "" or "s") .. ")|r", 1, 1, 1, 1, 1, 1)
-    end
-    if it.lo then tt:AddDoubleLine("  Lowest saved:", Money(it.lo[1]) .. "  |cffaaaaaa" .. date("%b %d", it.lo[2]) .. "|r", 1, 1, 1, 1, 1, 1) end
-    if it.hi then tt:AddDoubleLine("  Highest saved:", Money(it.hi[1]) .. "  |cffaaaaaa" .. date("%b %d", it.hi[2]) .. "|r", 1, 1, 1, 1, 1, 1) end
+    local saved = AHWatchDB and AHWatchDB.nonSingletonLast
+    local entry = saved and saved[itemID]
+    if not entry or not entry[1] then return end
+    tt:AddDoubleLine("AHWatch - last non-singleton:", Money(entry[1]), 0.2, 0.8, 1, 1, 1, 1)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
