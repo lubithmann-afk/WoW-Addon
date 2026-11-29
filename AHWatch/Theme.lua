@@ -175,6 +175,11 @@ local function SkinWindow(fr)
     -- switching looks (Auction <-> Trader <-> Space W) doesn't leave stale colors behind.
     SafeGradient(st.bg, true, { C.bg[1] * 0.82, C.bg[2] * 0.82, C.bg[3] * 0.82, C.bg[4] or 1 },
         { C.bg[1] * 1.18, C.bg[2] * 1.18, C.bg[3] * 1.18, C.bg[4] or 1 })
+    if mode == "backpack" then
+        -- Familiar Blizzard dialog texture under warm gold-trimmed panels.
+        st.bg:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
+        st.bg:SetVertexColor(0.80, 0.62, 0.40, 1)
+    end
     SafeGradient(st.header, true, { C.header[1] * 1.35, C.header[2] * 1.35, C.header[3] * 1.35, 1 },
         { C.header[1] * 0.75, C.header[2] * 0.75, C.header[3] * 0.75, 1 })
     st.accent:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], C.accent[4] or 1)
@@ -244,6 +249,7 @@ local TINT = {
 -- from the big red one while still fitting each look
 local ALT = {
     classic   = { 0.95, 0.74, 0.28 },
+    backpack  = { 0.95, 0.74, 0.28 },
     auction   = { 0.95, 0.74, 0.28 },
     spacew    = { 0.88, 0.70, 0.38 },
     onlylawns = { 0.50, 0.80, 0.32 },
@@ -289,7 +295,7 @@ local function RefreshButton(b)
         -- A vertical gradient plus a raised bevel instead of a flat fill,
         -- so it reads as a real button rather than a colored rectangle.
         SafeGradient(st.bg, true, { c[1] * 0.78, c[2] * 0.78, c[3] * 0.78, a }, { c[1] * 1.28, c[2] * 1.28, c[3] * 1.28, a })
-    elseif mode == "auction" then
+    elseif mode == "backpack" then
         local t = TINT[hovered and (role .. "Hi") or role] or TINT.btn
         local a = b:IsEnabled() and (t[4] or 1) or 0.5
         for _, p in ipairs(st.parts) do p:SetVertexColor(t[1], t[2], t[3], a) end
@@ -502,6 +508,9 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
 ev:SetScript("OnEvent", function(_, _, name)
     if name == "AHWatch" then
+        if AHWatchDB and AHWatchDB.theme ~= "classic" and AHWatchDB.theme ~= "backpack" then
+            AHWatchDB.theme = "backpack"
+        end
         ns.ApplyTheme((AHWatchDB and AHWatchDB.theme) or "backpack")
     end
 end)
