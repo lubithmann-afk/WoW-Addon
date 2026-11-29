@@ -2032,13 +2032,15 @@ themeBtn:SetSize(108, 20)
 themeBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 10)
 themeBtn:SetNormalFontObject(GameFontNormalSmall)
 themeBtn:SetHighlightFontObject(GameFontHighlightSmall)
-local THEME_NEXT = { auction = "classic", classic = "trader", trader = "spacew", spacew = "onlylawns", onlylawns = "auction" }
-local THEME_LABEL = { auction = "Auction", classic = "Classic", trader = "Trader", spacew = "Space W", onlylawns = "OnlyLawns" }
-local function CurrentTheme() return (AHWatchDB and AHWatchDB.theme) or "auction" end
-local TITLE_TEXT = { spacew = "Toast to the Moon", onlylawns = "OnlyLawns" }
+local THEME_NEXT = { classic = "backpack", backpack = "classic" }
+local THEME_LABEL = { classic = "Classic", backpack = "Backpack" }
+local function CurrentTheme()
+    local value = AHWatchDB and AHWatchDB.theme
+    return THEME_LABEL[value] and value or "backpack"
+end
 local function ThemeLabel()
     themeBtn:SetText("Look: " .. THEME_LABEL[CurrentTheme()])
-    if titleFS then titleFS:SetText(TITLE_TEXT[CurrentTheme()] or "AH Watch") end
+    if titleFS then titleFS:SetText("AHWatch") end
 end
 themeBtn:SetScript("OnClick", function()
     AHWatchDB.theme = THEME_NEXT[CurrentTheme()]
@@ -2047,12 +2049,9 @@ themeBtn:SetScript("OnClick", function()
 end)
 themeBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Change the look")
-    GameTooltip:AddLine("Auction matches the game's own Auction House window.", 1, 1, 1, true)
-    GameTooltip:AddLine("Classic is the plain WoW window look.", 1, 1, 1, true)
-    GameTooltip:AddLine("Trader is a flat trading-app style.", 1, 1, 1, true)
-    GameTooltip:AddLine("Space W is a custom look with your own background art.", 1, 1, 1, true)
-    GameTooltip:AddLine("OnlyLawns is a custom look with your own lawn photo.", 1, 1, 1, true)
+    GameTooltip:SetText("Appearance")
+    GameTooltip:AddLine("Backpack: warm gold-bordered bag style.", 1, 0.88, 0.6, true)
+    GameTooltip:AddLine("Classic: the original WoW window style.", 1, 1, 1, true)
     GameTooltip:Show()
 end)
 themeBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
