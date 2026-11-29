@@ -3443,14 +3443,12 @@ function ns.OnBuyEvent(e, a1, a2)
             SetState("confirm")
             Timeout("confirm", 15)
         elseif purchase.fromScan and purchase.qty > 1 then
-            -- 1.32: lined up from the scan, sized to the cheapest listing seen
-            -- last time - but that cheap listing is smaller now, so the check
-            -- took in pricier units too. Check just 1 unit straight away,
-            -- instead of a full search and a second check (~1s, deal gone).
+            -- A scan-sized quote may include more expensive units. Recheck
+            -- the minimum permitted batch, never a singleton.
             purchase.fromScan = false
-            purchase.qty = 1
+            purchase.qty = MIN_BATCH
             pcall(C_AuctionHouse.CancelCommoditiesPurchase)
-            if StartQuote(purchase.itemID, 1) then
+            if StartQuote(purchase.itemID, MIN_BATCH) then
                 Timeout("pricing", WaitFor("quote"))
             else
                 purchase = nil
