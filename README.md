@@ -16,3 +16,11 @@ To check right away, double-click **Check for updates now** in the same folder. 
 
 ## Releasing a new version
 Bump `## Version:` in `AHWatch/AHWatch.toc` and push to `main`. Everyone's copy updates the next time their PC starts (or when they check now).
+
+## Pending 1.36 changes (test build)
+
+- Restrict planned buys to 2–20 units per action; singleton item listings are skipped.
+- Item hover tooltips show only the last observed non-owned, non-singleton listing price, if available, and no historical average.
+- Existing auction house theme/settings, spending limits and manual purchase confirmation remain in place.
+- Caveat: commodity price-level aggregation does not identify individual sellers, so this does not guarantee avoiding an owned 1-unit listing at the same price.
+- Test on a character with limited gold and confirm the server's purchase semantics before merging.
