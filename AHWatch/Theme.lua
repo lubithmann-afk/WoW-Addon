@@ -268,6 +268,25 @@ local function RefreshButton(b)
     if not st then return end
     local role = ButtonRole(b)
     local hovered = b:IsMouseOver() and b:IsEnabled()
+    -- The Buy instantly bar shares the standard Blizzard button appearance.
+    -- Only an actionable, price-checked deal changes its color to green.
+    if b:GetName() == "AHWatchManualButton" then
+        ShowList(st.parts, true)
+        st.bg:Hide()
+        ShowList(st.outline, false)
+        local ready = b.ahwDealReady and b:IsEnabled()
+        for _, tex in ipairs(st.parts) do
+            if tex.SetDesaturated then tex:SetDesaturated(ready and true or false) end
+            if ready then
+                tex:SetVertexColor(0.22, hovered and 1 or 0.86, 0.23, 1)
+            else
+                tex:SetVertexColor(1, 1, 1, 1)
+            end
+        end
+        local hl = b:GetHighlightTexture()
+        if hl then hl:SetAlpha(1) end
+        return
+    end
     if role == "alt" then
         -- Its own solid button (the game's red button art recoloured came out
         -- too dark to see on some looks): a gold-to-bronze fill, raised bevel
@@ -342,6 +361,12 @@ local function SkinButton(b)
     if fonts[2] then b:SetHighlightFontObject(fonts[2]) end
     if fonts[3] then b:SetDisabledFontObject(fonts[3]) end
     RefreshButton(b)
+end
+
+-- Expose a no-cost visual refresh for the existing purchase-ready detector.
+-- This does not change clicks, searches, prices or purchases.
+function ns.RefreshDealButton(button)
+    if button and done[button] then RefreshButton(button) end
 end
 
 local CAP_W = 11   -- rendered width of each rounded end-cap

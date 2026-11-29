@@ -2197,7 +2197,7 @@ end
 local manualBtn = CreateFrame("Button", "AHWatchManualButton", f, "UIPanelButtonTemplate")
 manualBtn:SetSize(332, 26)
 manualBtn:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 72)
-manualBtn.pbAlt = true     -- its own colour, apart from the big button
+-- Uses the same native WoW button appearance as the Search & Buy bar.
 manualBtn:SetNormalFontObject(GameFontHighlightSmall)
 manualBtn:SetHighlightFontObject(GameFontHighlightSmall)
 manualBtn:SetDisabledFontObject(GameFontDisableSmall)
@@ -3024,6 +3024,9 @@ local function DealReady()
 end
 function ns.CheckDealAlert()
     local ready = DealReady()
+    -- Visual indication is independent of the optional sound/pulse alert.
+    manualBtn.ahwDealReady = ready
+    if ns.RefreshDealButton then ns.RefreshDealButton(manualBtn) end
     if ready and not dealAlerted then
         dealAlerted = true
         dealAlertAt = GetTime()
