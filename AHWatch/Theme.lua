@@ -7,85 +7,27 @@
 
 local _, ns = ...
 
+-- Classic uses native UI. Backpack uses warm WoW bag-frame colours.
 local PALETTES = {
-    -- Note: "classic" mode doesn't use a palette entry at all - it leaves
-    -- the window/buttons as the game's own native, untouched art (see
-    -- skinned() below), which is what gives it real 3D shading.
-    trader = {
-        bg        = { 0.067, 0.075, 0.086, 0.97 },
-        header    = { 0.10, 0.11, 0.125, 1 },
-        border    = { 0.22, 0.24, 0.27, 1 },
-        accent    = { 0.0, 0.72, 0.33, 1 },
-        btn       = { 0.17, 0.185, 0.21, 1 },
-        btnHover  = { 0.24, 0.26, 0.29, 1 },
-        primary   = { 0.05, 0.55, 0.25, 1 },
-        primaryHi = { 0.07, 0.65, 0.30, 1 },
-        danger    = { 0.60, 0.15, 0.15, 1 },
-        dangerHi  = { 0.72, 0.20, 0.20, 1 },
-        input     = { 0.11, 0.12, 0.14, 1 },
-        label     = { 0.78, 0.80, 0.84 },
-        title     = { 0.95, 0.96, 0.97 },
-    },
-    -- Matches the Auction House's own Browse/Sell window: warm parchment-
-    -- brown panel (not black - the real window is a warm tan/brown, only
-    -- its title bar and inset boxes go near-black), thin gold-bronze
-    -- border, red primary buttons with gold text.
-    auction = {
-        bg        = { 0.19, 0.16, 0.125, 0.97 },
-        header    = { 0.05, 0.045, 0.035, 1 },
-        border    = { 0.55, 0.42, 0.16, 1 },
-        accent    = { 0.75, 0.58, 0.20, 1 },
-        btn       = { 0.27, 0.225, 0.16, 1 },
-        btnHover  = { 0.35, 0.29, 0.20, 1 },
-        primary   = { 0.50, 0.08, 0.08, 1 },
-        primaryHi = { 0.65, 0.12, 0.12, 1 },
-        danger    = { 0.32, 0.09, 0.07, 1 },
-        dangerHi  = { 0.45, 0.13, 0.10, 1 },
-        input     = { 0.09, 0.08, 0.065, 1 },
-        label     = { 0.88, 0.82, 0.68 },
-        title     = { 1, 0.82, 0, 1 },
-    },
-    -- A dedicated look built around the custom "Space Waffles" artwork:
-    -- deep near-black panels (matching the art's own background), warm
-    -- cream-gold border and text, amber primary buttons.
-    spacew = {
-        bg        = { 0.04, 0.035, 0.045, 0.90 },
-        header    = { 0.02, 0.018, 0.024, 1 },
-        border    = { 0.70, 0.60, 0.42, 1 },
-        accent    = { 0.85, 0.68, 0.35, 1 },
-        btn       = { 0.16, 0.13, 0.12, 1 },
-        btnHover  = { 0.24, 0.20, 0.17, 1 },
-        primary   = { 0.55, 0.36, 0.14, 1 },
-        primaryHi = { 0.70, 0.47, 0.19, 1 },
-        danger    = { 0.40, 0.14, 0.10, 1 },
-        dangerHi  = { 0.52, 0.19, 0.14, 1 },
-        input     = { 0.03, 0.03, 0.03, 1 },
-        label     = { 0.88, 0.83, 0.72 },
-        title     = { 1, 0.87, 0.55, 1 },
-        art       = "spacew",   -- art\bg_main_spacew.tga / bg_graph_spacew.tga
-    },
-    -- A lawn-care look built from a custom mowed-lawn photo, cartoon-styled.
-    -- Deep greens, cream-white border and text, grass-green primary buttons.
-    onlylawns = {
-        bg        = { 0.05, 0.075, 0.045, 0.92 },
-        header    = { 0.03, 0.05, 0.028, 1 },
-        border    = { 0.85, 0.88, 0.80, 1 },
-        accent    = { 0.55, 0.80, 0.30, 1 },
-        btn       = { 0.14, 0.19, 0.12, 1 },
-        btnHover  = { 0.20, 0.27, 0.16, 1 },
-        primary   = { 0.22, 0.48, 0.14, 1 },
-        primaryHi = { 0.29, 0.60, 0.18, 1 },
-        danger    = { 0.40, 0.16, 0.10, 1 },
-        dangerHi  = { 0.52, 0.21, 0.14, 1 },
-        input     = { 0.03, 0.04, 0.03, 1 },
-        label     = { 0.86, 0.90, 0.82 },
-        title     = { 0.80, 0.95, 0.55, 1 },
-        art       = "onlylawns",   -- art\bg_main_onlylawns.tga / bg_graph_onlylawns.tga
+    backpack = {
+        bg={0.19,0.135,0.085,0.98},
+        header={0.15,0.075,0.032,1},
+        border={0.92,0.70,0.23,1},
+        accent={0.94,0.75,0.23,1},
+        btn={0.28,0.18,0.10,1},
+        btnHover={0.38,0.26,0.13,1},
+        primary={0.48,0.11,0.055,1},
+        primaryHi={0.64,0.18,0.07,1},
+        danger={0.45,0.10,0.08,1},
+        dangerHi={0.60,0.17,0.09,1},
+        input={0.065,0.04,0.026,1},
+        label={0.93,0.84,0.64},
+        title={1,0.84,0.18,1},
     },
 }
 
-local C = PALETTES.auction   -- current palette; ApplyTheme repoints this
-local mode = "classic"       -- "classic" | "auction" | "trader" | "spacew" | "onlylawns"
+local C = PALETTES.backpack   -- current palette; ApplyTheme repoints this
+local mode = "classic"       -- "classic" | "backpack"
 local done = {}          -- things already set up, so switching back and forth is cheap
 local artWarned = {}
 
@@ -479,8 +421,9 @@ local function SkinClose(b)
         st.x:SetTextColor(C.label[1], C.label[2], C.label[3])
         done[b] = st
     end
-    for _, t in ipairs(st.textures) do t:SetAlpha(skinned() and 0 or 1) end
-    st.x:SetShown(skinned())
+    -- Preserve the textured red Blizzard close button.
+    for _, t in ipairs(st.textures) do t:SetAlpha(1) end
+    st.x:SetShown(false)
 end
 
 local function SkinArrow(b)
@@ -541,7 +484,7 @@ end
 
 function ns.ApplyTheme(name)
     mode = PALETTES[name] and name or "classic"
-    C = PALETTES[mode] or PALETTES.auction
+    C = PALETTES[mode] or PALETTES.backpack
     ns.theme = mode
     for _, fr in ipairs({ _G.AHWatchFrame, _G.AHWatchGraphFrame, _G.AHWatchLedgerFrame, _G.AHWatchSettingsFrame }) do
         if fr then
@@ -559,6 +502,6 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
 ev:SetScript("OnEvent", function(_, _, name)
     if name == "AHWatch" then
-        ns.ApplyTheme((AHWatchDB and AHWatchDB.theme) or "auction")
+        ns.ApplyTheme((AHWatchDB and AHWatchDB.theme) or "backpack")
     end
 end)
