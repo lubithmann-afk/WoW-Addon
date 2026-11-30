@@ -551,6 +551,40 @@ function ns.RecordRows(itemID, rows, isCommodity)
     end
 end
 
+-- Use the dedicated non-bait observation when present. Older saved scans
+-- only contain latest low / typical, so show their true provenance instead of
+-- pretending a legacy value was independently verified as non-bait.
+function ns.GetDisplayedAHPrice(itemID)
+    if not itemID then return nil, "Last AH price" end
+    local entry = AHWatchDB and AHWatchDB.nonSingletonLast and AHWatchDB.nonSingletonLast[itemID]
+    local saved = runtimeItems[itemID]
+    local latest = saved and saved.l
+    -- Prefer the newer dedicated observation only if it is at least as recent
+    -- as the saved scan. Otherwise the most recent scan wins.
+    if entry and entry[1] and entry[1] > 0
+        and (not latest or not latest[1] or (entry[2] or 0) >= latest[1]) then
+        return entry[1], "Last non-bait", entry[2]
+    end
+    if latest and latest[1] then
+        local stack
+        if C_Item and C_Item.GetItemInfo then
+            stack = select(8, C_Item.GetItemInfo(itemID))
+        elseif GetItemInfo then
+            stack = select(8, GetItemInfo(itemID))
+        end
+        if stack == 1 and latest[2] and latest[2] > 0 then
+            return latest[2], "Last AH scan low", latest[1]
+        end
+        if latest[3] and latest[3] > 0 then
+            return latest[3], "Last AH scan typical", latest[1]
+        end
+    end
+    if entry and entry[1] and entry[1] > 0 then
+        return entry[1], "Last non-bait", entry[2]
+    end
+    return nil, "Last AH price"
+end
+
 -- Size of the saved chunks, in bytes. Measuring means encoding everything,
 -- so while prices are changing it's re-measured at most every 30 seconds
 -- (the panel's footer asks every second); force gets an exact number.
@@ -1380,13 +1414,13 @@ end
 
 local function AddPriceLines(tt, itemID)
     if not itemID then return end
-    local saved = AHWatchDB and AHWatchDB.nonSingletonLast
-    local entry = saved and saved[itemID]
+    local price, source, seenAt = ns.GetDisplayedAHPrice(itemID)
     local vendor = VendorPrice(itemID)
-    if (not entry or not entry[1]) and vendor <= 0 then return end
+    if not price and vendor <= 0 then return end
     tt:AddLine("AHWatch", 0.2, 0.8, 1)
     tt:AddDoubleLine("  Vendor (each):", vendor > 0 and Money(vendor) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
-    tt:AddDoubleLine("  Last non-bait (each):", entry and entry[1] and Money(entry[1]) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
+    tt:AddDoubleLine("  " .. source .. " (each):", price and Money(price) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
+    if seenAt then tt:AddLine("  Seen: " .. Ago(seenAt), 0.7, 0.7, 0.7) end
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
