@@ -1381,8 +1381,11 @@ local function AddPriceLines(tt, itemID)
     if not itemID then return end
     local saved = AHWatchDB and AHWatchDB.nonSingletonLast
     local entry = saved and saved[itemID]
-    if not entry or not entry[1] then return end
-    tt:AddDoubleLine("AHWatch - last non-singleton:", Money(entry[1]), 0.2, 0.8, 1, 1, 1, 1)
+    local vendor = VendorPrice(itemID)
+    if (not entry or not entry[1]) and vendor <= 0 then return end
+    tt:AddLine("AHWatch", 0.2, 0.8, 1)
+    tt:AddDoubleLine("  Vendor (each):", vendor > 0 and Money(vendor) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
+    tt:AddDoubleLine("  Last non-bait (each):", entry and entry[1] and Money(entry[1]) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
