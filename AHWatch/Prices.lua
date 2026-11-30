@@ -514,8 +514,9 @@ end
 
 function ns.RecordRows(itemID, rows, isCommodity)
     local low, qty = nil, 0
-    -- Remember the lowest observed non-singleton, non-owned listing separately.
-    -- Do not infer the seller behind aggregated commodity price levels.
+    -- Commodities: ignore 1-unit bait levels. Non-commodities (equipment)
+    -- are usually sold one at a time, so allow singleton auction rows.
+    -- Ignore owner listings for both types.
     local nonSingleton = nil
     local units = {}
     for _, r in ipairs(rows or {}) do
@@ -524,7 +525,7 @@ function ns.RecordRows(itemID, rows, isCommodity)
         -- Your own listings don't count: posting a big stack shouldn't move
         -- the price you're basing your own decisions on
         if unit and unit > 0 and not r.own then
-            if q >= 2 and (not nonSingleton or unit < nonSingleton) then nonSingleton = unit end
+            if (not isCommodity or q >= 2) and (not nonSingleton or unit < nonSingleton) then nonSingleton = unit end
             if not low or unit < low then low = unit end
             qty = qty + q
             table.insert(units, { unit, q })

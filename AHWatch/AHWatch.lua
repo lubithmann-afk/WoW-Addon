@@ -3414,7 +3414,6 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
         local w = key and FindWatch(key.itemID)
         local isManual = key and manualW and manualW.itemID == key.itemID
         local forSell = key and ns.sellSearchID == key.itemID
-        if not w and not forSell and not isManual then return end
         if w then w.isCommodity = false end
         if isManual then manualW.isCommodity = false end
         local rows = {}
@@ -3426,6 +3425,12 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
             end
         end
         table.sort(rows, function(x, y) return x.buyout / math.max(x.quantity, 1) < y.buyout / math.max(y.quantity, 1) end)
+        -- Observe normal AH searches too (including equipment in the Sell tab).
+        -- Do not change AHWatch's own search/buy state for an unrelated query.
+        if not w and not forSell and not isManual then
+            if ns.RecordRows then ns.RecordRows(key.itemID, rows, false) end
+            return
+        end
         runtime[key.itemID] = { rows = rows, time = GetTime() }
         P.lastChecked[key.itemID] = GetTime()
         if w then P.NoteWall(key.itemID, rows) end
