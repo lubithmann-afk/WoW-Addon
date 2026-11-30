@@ -2534,7 +2534,14 @@ function Update()
             if hotItemID == w.itemID and GetTime() < hotUntil then
                 status = status .. string.format(" |cff66ff66following up %ds|r", math.ceil(hotUntil - GetTime()))
             end
-            b.info:SetText("max " .. MaxText(w) .. progress .. "  |cffaaaaaa" .. status .. "|r")
+            -- Put both per-unit prices directly on the compact watch-list row.
+            -- Details such as quantity, status and price history remain on hover.
+            local vendorPrice = ns.VendorPrice and ns.VendorPrice(w.itemID) or 0
+            local priceEntry = AHWatchDB.nonSingletonLast and AHWatchDB.nonSingletonLast[w.itemID]
+            local observedPrice = priceEntry and priceEntry[1]
+            b.info:SetText("V: " .. (vendorPrice > 0 and Money(vendorPrice) or "-")
+                .. "  Last: " .. (observedPrice and Money(observedPrice) or "unknown")
+                .. "  |cffc4a875Max " .. MaxText(w) .. "|r")
             b.next:SetShown(w.itemID == selectedWatchID)
             local seen = P.lastChecked[w.itemID]
             if ahOpen and AHWatchDB.autoSearch ~= false and seen then
@@ -2916,6 +2923,11 @@ for _, b in ipairs(watchRows) do
         if not w then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(w.name or ItemName(w.itemID) or "Item")
+        local vendor = ns.VendorPrice and ns.VendorPrice(w.itemID) or 0
+        local entry = AHWatchDB.nonSingletonLast and AHWatchDB.nonSingletonLast[w.itemID]
+        GameTooltip:AddDoubleLine("Vendor (each):", vendor > 0 and Money(vendor) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Last non-bait (each):", entry and entry[1] and Money(entry[1]) or "unknown", 1, 0.82, 0.2, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Your max (each):", MaxText(w), 1, 0.82, 0.2, 1, 1, 1)
         GameTooltip:AddLine("What AH Watch has learned:", 0.6, 0.8, 1)
         for _, line in ipairs(LearnLines(w.itemID)) do GameTooltip:AddLine(line, 1, 1, 1, true) end
         GameTooltip:Show()
