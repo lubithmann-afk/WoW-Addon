@@ -198,6 +198,13 @@ local function SkinWindow(fr)
         if st.scrim then table.insert(st.mine, st.scrim) end
         st.outline = Outline(fr, C.border)
         for _, l in ipairs(st.outline) do table.insert(st.mine, l) end
+        -- Merchant Ledger gains an inset bronze keyline and thin gilded
+        -- title separator, without changing layout or blocking mouse input.
+        st.ledgerInner = Outline(fr, { 0.56, 0.29, 0.10, 0.85 }, 5, "BORDER")
+        st.ledgerDivider = Solid(fr, "BORDER", 7, { 0.98, 0.77, 0.33, 0.9 })
+        st.ledgerDivider:SetPoint("TOPLEFT", fr, "TOPLEFT", 9, -28)
+        st.ledgerDivider:SetPoint("TOPRIGHT", fr, "TOPRIGHT", -9, -28)
+        st.ledgerDivider:SetHeight(1)
         -- A raised bevel just inside the gold/colored border gives the whole
         -- panel real depth instead of a flat colored rectangle.
         st.bevel = Bevel(fr, true, 2)
@@ -229,6 +236,8 @@ local function SkinWindow(fr)
     for _, l in ipairs(st.outline) do l:SetColorTexture(C.border[1], C.border[2], C.border[3], C.border[4] or 1) end
     for _, t in ipairs(st.template) do t.obj:SetShown(not skinned() and t.shown) end
     ShowList(st.mine, skinned())
+    ShowList(st.ledgerInner, mode == "ledger")
+    st.ledgerDivider:SetShown(mode == "ledger")
     if st.art then
         local wantArt = skinned() and C.art and true or false
         if wantArt then
