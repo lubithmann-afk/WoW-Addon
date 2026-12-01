@@ -77,6 +77,13 @@ local function Panel(x, y, w, h, heading)
     Solid(x + 5, y + 5, w - 10, h - 10, {0.16, 0.13, 0.10, 0.98}, "BORDER", 2)
     Solid(x + 8, y + 7, w - 16, 1, {0.65, 0.45, 0.23, 0.22}, "BORDER", 3)
     if heading then
+        -- Engraved title band; title lettering remains above the decorative ink.
+        local band = main:CreateTexture(nil, "ARTWORK", nil, -7)
+        band:SetPoint("TOPLEFT", main, "TOPLEFT", x + 9, -(y + 8))
+        band:SetSize(w - 18, 21)
+        band:SetColorTexture(0.16, 0.092, 0.045, 0.44)
+        band:Hide()
+        artwork[#artwork+1] = band
         local fs = main:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         paint[#paint+1] = fs
         fs:SetPoint("TOPLEFT", main, "TOPLEFT", x + 27, -(y + 12))
@@ -115,15 +122,25 @@ OrnateBorder(662, 42, 356, 662, false)
 Art(20, 50, 330, 242, "parchment_panel", 0.56, {0.61,0.52,0.42})
 Art(380, 65, 257, 220, "ledger_ruled_page", 0.53, {0.59,0.51,0.41})
 Art(20, 315, 617, 246, "ledger_ruled_page", 0.44, {0.58,0.49,0.39})
-Art(20, 581, 617, 50, "torn_parchment_strip", 0.39, {0.57,0.47,0.37})
-Art(20, 647, 617, 50, "parchment_panel", 0.35, {0.53,0.45,0.36})
+-- A quieter inset page replaces the harsh, pixelated torn strip at Spend Limit.
+Art(20, 581, 617, 50, "parchment_panel", 0.31, {0.52,0.45,0.36})
+Art(20, 647, 617, 50, "parchment_panel", 0.25, {0.47,0.41,0.34})
 Art(674, 50, 332, 650, "dark_chart_panel", 0.53, {0.78,0.68,0.57})
 -- Torn side edges and flourishes lend a physical ledger quality.
 Art(18, 322, 20, 237, "torn_edge_left", 0.42, {0.69,0.56,0.42})
 Art(619, 322, 18, 237, "torn_edge_right", 0.42, {0.69,0.56,0.42})
-Art(20, 531, 615, 28, "gold_divider", 0.21, {0.72,0.60,0.43})
+Art(20, 531, 615, 28, "gold_divider", 0.10, {0.64,0.53,0.41})
 -- Removed the floating gold-corner artwork that was not attached to a panel.
 
+
+-- A narrow aged fold along the left edge gives the watch page a bound-book
+-- spine, without creating an opaque band over item icons or descriptions.
+local foldShade = main:CreateTexture(nil, "ARTWORK", nil, -7)
+foldShade:SetPoint("TOPLEFT", main, "TOPLEFT", 33, -343)
+foldShade:SetSize(11, 211)
+foldShade:SetColorTexture(0.17, 0.09, 0.052, 0.12)
+foldShade:Hide()
+artwork[#artwork + 1] = foldShade
 
 -- Ledger ruling and the red ink accounting margin, kept faint so that
 -- printed item text and the green scan progress bars stay legible.
