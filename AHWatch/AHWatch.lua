@@ -2544,7 +2544,14 @@ function Update()
                 .. "  |cffc4a875Max " .. MaxText(w) .. "|r")
             b.next:SetShown(w.itemID == selectedWatchID)
             local seen = P.lastChecked[w.itemID]
-            if ahOpen and AHWatchDB.autoSearch ~= false and seen then
+            -- Present scan completion to the UI skin; the presentation layer
+            -- may animate this timestamp but never drives an auction request.
+            b.ahwScanAt = seen
+            if ns.theme == "ledger" then
+                -- w.bought is already the confirmed/pending-safe session tally
+                -- and the existing Reset spent button clears it.
+                b.age:SetText("|cffffe7adBought: " .. (w.bought or 0) .. "|r")
+            elseif ahOpen and AHWatchDB.autoSearch ~= false and seen then
                 local ago = GetTime() - seen
                 local color = (ago < 5 and "33dd66") or (ago < 15 and "ffd100") or "ff5555"
                 local txt = ago < 60 and string.format("%ds ago", math.floor(ago)) or string.format("%dm ago", math.floor(ago / 60))
