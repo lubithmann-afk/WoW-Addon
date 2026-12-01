@@ -147,7 +147,8 @@ OrnateBorder(662, 42, 356, 662, false)
 -- Parchment textures sit above the solid dark panel fills, not over controls.
 -- They are intentionally tinted and translucent so WoW's golden text stays clear.
 Art(20, 50, 330, 242, "parchment_panel", 0.56, {0.61,0.52,0.42})
-Art(380, 65, 257, 220, "ledger_ruled_page", 0.53, {0.59,0.51,0.41})
+-- Summary uses blank parchment with rules aligned precisely to each text baseline.
+Art(380, 65, 257, 220, "parchment_panel", 0.53, {0.59,0.51,0.41})
 Art(20, 315, 617, 246, "ledger_ruled_page", 0.44, {0.58,0.49,0.39})
 -- A quieter inset page replaces the harsh, pixelated torn strip at Spend Limit.
 Art(20, 581, 617, 50, "parchment_panel", 0.31, {0.52,0.45,0.36})
@@ -200,14 +201,27 @@ local function Text(x, y, size, color)
     return t
 end
 
-local title = Text(389, 94, "GameFontHighlight")
+-- Ruled lines are anchored to the writing baselines (not a scaled
+-- background texture), so values appear written directly on the paper.
+-- Each row starts 24px below the previous one; the rule sits just below
+-- the text, never through the center of the glyphs.
+local summaryRowYs = {98, 122, 146, 170, 194, 218}
+for _, topY in ipairs(summaryRowYs) do
+    local line = main:CreateTexture(nil, "ARTWORK", nil, -6)
+    line:SetPoint("TOPLEFT", main, "TOPLEFT", 391, -(topY + 15))
+    line:SetSize(237, 1)
+    line:SetColorTexture(0.36, 0.22, 0.12, 0.30)
+    line:Hide()
+    artwork[#artwork + 1] = line
+end
+local title = Text(393, summaryRowYs[1], "GameFontHighlight")
 title:SetText("Select a watched item")
-local available = Text(389, 124, "GameFontHighlight")
-local market = Text(389, 149, "GameFontHighlight")
-local last = Text(389, 174, "GameFontHighlight")
-local vendor = Text(389, 199, "GameFontHighlight")
-local maximum = Text(389, 224, "GameFontHighlight")
-local help = Text(389, 258, "GameFontHighlightSmall", {0.78,0.70,0.51})
+local available = Text(393, summaryRowYs[2], "GameFontHighlight")
+local market = Text(393, summaryRowYs[3], "GameFontHighlight")
+local last = Text(393, summaryRowYs[4], "GameFontHighlight")
+local vendor = Text(393, summaryRowYs[5], "GameFontHighlight")
+local maximum = Text(393, summaryRowYs[6], "GameFontHighlight")
+local help = Text(393, 254, "GameFontHighlightSmall", {0.78,0.70,0.51})
 help:SetText("Prices shown per item · saved AH scans")
 -- Softer cream reads more like ink on aged paper than stark white.
 for _, value in ipairs({title, available, market, last, vendor, maximum}) do
