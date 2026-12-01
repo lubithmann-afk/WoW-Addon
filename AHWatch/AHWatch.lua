@@ -3063,6 +3063,33 @@ C_Timer.NewTicker(0.5, function()
 end)
 -- On other tabs the Search & buy button is covered up, so its key does nothing there
 manualBtn:SetScript("OnClick", function() if CurrentTab() == "buy" then BuyGo() end end)
+-- Brief visual click feedback for Buy instantly (mouse and bound keys).
+-- The overlay never intercepts input and does not submit extra purchases.
+do
+    local flash = manualBtn:CreateTexture(nil, "OVERLAY")
+    flash:SetPoint("TOPLEFT", manualBtn, "TOPLEFT", 5, -3)
+    flash:SetPoint("BOTTOMRIGHT", manualBtn, "BOTTOMRIGHT", -5, 3)
+    flash:SetColorTexture(1, 0.87, 0.35, 0.48)
+    flash:Hide()
+    local group = flash:CreateAnimationGroup()
+    local fadeIn = group:CreateAnimation("Alpha")
+    fadeIn:SetOrder(1)
+    fadeIn:SetDuration(0.06)
+    fadeIn:SetFromAlpha(0.0)
+    fadeIn:SetToAlpha(0.60)
+    local fadeOut = group:CreateAnimation("Alpha")
+    fadeOut:SetOrder(2)
+    fadeOut:SetDuration(0.22)
+    fadeOut:SetFromAlpha(0.60)
+    fadeOut:SetToAlpha(0.0)
+    group:SetScript("OnFinished", function() flash:Hide() end)
+    manualBtn:HookScript("OnClick", function()
+        if group:IsPlaying() then group:Stop() end
+        flash:SetAlpha(0)
+        flash:Show()
+        group:Play()
+    end)
+end
 cancelBtn:SetScript("OnClick", CancelBuy)
 f:SetScript("OnShow", Update)
 
