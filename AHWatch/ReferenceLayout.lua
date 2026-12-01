@@ -36,44 +36,46 @@ local function Art(x, y, w, h, file, alpha, tint, parent)
     return t
 end
 
--- Hand-engraved border pieces. Each segment is a real TGA texture bundled
--- with the addon, tiled in short lengths so motifs are not stretched.
--- The artwork is visual only and does not intercept clicks or alter buying.
+-- Burnished, engraved border pieces. The 1.45 all-gold frames were
+-- visually overpowering; use narrow bronze fittings and restrained corners.
+-- Every texture is decorative, not clickable, and exists only in Ledger mode.
 local function OrnateBorder(x, y, w, h, prominent)
-    local c = prominent and 33 or 22
-    local edge = prominent and 14 or 10
-    local alpha = prominent and 0.98 or 0.88
+    local corner = prominent and 20 or 15
+    local edge = prominent and 7 or 5
+    local alpha = prominent and 0.69 or 0.61
+    local bronze = prominent and {0.60, 0.43, 0.27} or {0.55, 0.42, 0.28}
     local function Piece(px, py, pw, ph, file)
-        return Art(px, py, pw, ph, file, alpha)
+        return Art(px, py, pw, ph, file, alpha, bronze)
     end
-    Piece(x, y, c, c, "ledger_border_corner_tl")
-    Piece(x + w - c, y, c, c, "ledger_border_corner_tr")
-    Piece(x, y + h - c, c, c, "ledger_border_corner_bl")
-    Piece(x + w - c, y + h - c, c, c, "ledger_border_corner_br")
-    local left, right = x + c, x + w - c
+    -- Corners are larger and more detailed than the slim continuous edges.
+    Piece(x, y, corner, corner, "ledger_border_corner_tl")
+    Piece(x+w-corner, y, corner, corner, "ledger_border_corner_tr")
+    Piece(x, y+h-corner, corner, corner, "ledger_border_corner_bl")
+    Piece(x+w-corner, y+h-corner, corner, corner, "ledger_border_corner_br")
+    local left, right = x+corner, x+w-corner
     local pos = left
     while pos < right do
-        local n = math.min(prominent and 112 or 96, right - pos)
+        local n = math.min(128, right-pos)
         Piece(pos, y, n, edge, "ledger_border_horizontal")
-        Piece(pos, y + h - edge, n, edge, "ledger_border_horizontal")
-        pos = pos + n
+        Piece(pos, y+h-edge, n, edge, "ledger_border_horizontal")
+        pos = pos+n
     end
-    local top, bottom = y + c, y + h - c
+    local top, bottom = y+corner, y+h-corner
     pos = top
     while pos < bottom do
-        local n = math.min(prominent and 112 or 96, bottom - pos)
+        local n = math.min(128, bottom-pos)
         Piece(x, pos, edge, n, "ledger_border_vertical")
-        Piece(x + w - edge, pos, edge, n, "ledger_border_vertical")
-        pos = pos + n
+        Piece(x+w-edge, pos, edge, n, "ledger_border_vertical")
+        pos = pos+n
     end
 end
 
 -- Textured dark panels with two thin embossed gold borders.
 local function Panel(x, y, w, h, heading)
-    Solid(x, y, w, h, {0.64, 0.43, 0.18, 0.85}, "BORDER", 0)
+    Solid(x, y, w, h, {0.33, 0.22, 0.11, 0.85}, "BORDER", 0)
     Solid(x + 2, y + 2, w - 4, h - 4, {0.055, 0.045, 0.037, 0.98}, "BORDER", 1)
     Solid(x + 5, y + 5, w - 10, h - 10, {0.16, 0.13, 0.10, 0.98}, "BORDER", 2)
-    Solid(x + 8, y + 7, w - 16, 1, {0.84, 0.65, 0.31, 0.30}, "BORDER", 3)
+    Solid(x + 8, y + 7, w - 16, 1, {0.65, 0.45, 0.23, 0.22}, "BORDER", 3)
     if heading then
         local fs = main:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         paint[#paint+1] = fs
@@ -141,8 +143,8 @@ for i = 1, 8 do
 end
 
 -- The target artwork has fine gilded inset separators rather than thick orange blocks.
-Solid(16, 307, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
-Solid(16, 575, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
+Solid(16, 307, 625, 1, {0.56, 0.38, 0.20, 0.72}, "BORDER", 4)
+Solid(16, 575, 625, 1, {0.56, 0.38, 0.20, 0.72}, "BORDER", 4)
 
 local function Text(x, y, size, color)
     local t = main:CreateFontString(nil, "OVERLAY", size or "GameFontHighlight")
