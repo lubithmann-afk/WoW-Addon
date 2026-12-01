@@ -36,6 +36,38 @@ local function Art(x, y, w, h, file, alpha, tint, parent)
     return t
 end
 
+-- Hand-engraved border pieces. Each segment is a real TGA texture bundled
+-- with the addon, tiled in short lengths so motifs are not stretched.
+-- The artwork is visual only and does not intercept clicks or alter buying.
+local function OrnateBorder(x, y, w, h, prominent)
+    local c = prominent and 33 or 22
+    local edge = prominent and 14 or 10
+    local alpha = prominent and 0.98 or 0.88
+    local function Piece(px, py, pw, ph, file)
+        return Art(px, py, pw, ph, file, alpha)
+    end
+    Piece(x, y, c, c, "ledger_border_corner_tl")
+    Piece(x + w - c, y, c, c, "ledger_border_corner_tr")
+    Piece(x, y + h - c, c, c, "ledger_border_corner_bl")
+    Piece(x + w - c, y + h - c, c, c, "ledger_border_corner_br")
+    local left, right = x + c, x + w - c
+    local pos = left
+    while pos < right do
+        local n = math.min(prominent and 112 or 96, right - pos)
+        Piece(pos, y, n, edge, "ledger_border_horizontal")
+        Piece(pos, y + h - edge, n, edge, "ledger_border_horizontal")
+        pos = pos + n
+    end
+    local top, bottom = y + c, y + h - c
+    pos = top
+    while pos < bottom do
+        local n = math.min(prominent and 112 or 96, bottom - pos)
+        Piece(x, pos, edge, n, "ledger_border_vertical")
+        Piece(x + w - edge, pos, edge, n, "ledger_border_vertical")
+        pos = pos + n
+    end
+end
+
 -- Textured dark panels with two thin embossed gold borders.
 local function Panel(x, y, w, h, heading)
     Solid(x, y, w, h, {0.64, 0.43, 0.18, 0.85}, "BORDER", 0)
@@ -45,7 +77,7 @@ local function Panel(x, y, w, h, heading)
     if heading then
         local fs = main:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         paint[#paint+1] = fs
-        fs:SetPoint("TOPLEFT", main, "TOPLEFT", x + 13, -(y + 11))
+        fs:SetPoint("TOPLEFT", main, "TOPLEFT", x + 27, -(y + 12))
         fs:SetText(heading)
         fs:SetTextColor(1, 0.84, 0.35)
         -- A fine bookkeeper's rule below the title, not through the values.
@@ -65,6 +97,16 @@ Panel(12, 307, 633, 264, "Watched Items")
 Panel(12, 575, 633, 62)
 Panel(12, 641, 633, 63)
 Panel(662, 42, 356, 662)
+
+-- Matching carved gilt trim throughout the Ledger; heavier tooling belongs
+-- to the outer binding, thinner engraved metal around each inset page.
+OrnateBorder(0, 0, 1030, 716, true)
+OrnateBorder(12, 42, 346, 258, false)
+OrnateBorder(372, 57, 273, 238, false)
+OrnateBorder(12, 307, 633, 264, false)
+OrnateBorder(12, 575, 633, 62, false)
+OrnateBorder(12, 641, 633, 63, false)
+OrnateBorder(662, 42, 356, 662, false)
 
 -- Parchment textures sit above the solid dark panel fills, not over controls.
 -- They are intentionally tinted and translucent so WoW's golden text stays clear.
