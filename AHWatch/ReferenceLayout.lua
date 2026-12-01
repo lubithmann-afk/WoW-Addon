@@ -92,25 +92,13 @@ for _, region in ipairs({ main:GetRegions() }) do
         elseif value == "Spend limit:" then
             labels.spend = region
             Capture(region)
-        elseif value and value:find("^Spent:") then
-            labels.spent = region
-            Capture(region)
         end
     end
 end
-local spendEntry
-for _, child in ipairs({ main:GetChildren() }) do
-    if child:GetObjectType() == "EditBox" then
-        for i=1,child:GetNumPoints() do
-            local _, _, _, x, y = child:GetPoint(i)
-            if x == 22 and y == -550 then
-                spendEntry = child
-                Capture(child)
-                break
-            end
-        end
-    end
-end
+labels.spent = ui.spendLabel
+local spendEntry = ui.spendInput
+Capture(labels.spent)
+Capture(spendEntry)
 Capture(ui.autoBox)
 
 
