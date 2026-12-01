@@ -195,10 +195,15 @@ design:SetScript("OnUpdate", function(_,elapsed)
         local stamp = row.ahwScanAt
         local active = row:IsShown() and row.index ~= nil
         bar.bg:SetShown(active)
+        if not active or row.index ~= bar.itemID then
+            bar.stamp = nil
+            bar.started = nil
+            bar.itemID = active and row.index or nil
+        end
         if active and stamp and stamp ~= bar.stamp then
             bar.stamp = stamp
             bar.started = GetTime()
-        elseif not active then
+        elseif active and not stamp then
             bar.stamp = nil
             bar.started = nil
         end
