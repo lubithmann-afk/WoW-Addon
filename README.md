@@ -37,3 +37,11 @@ Selecting **Ledger** now uses a 720×716 parent window: existing search, watch l
 The **Ledger** look is now implemented as an interactive, dark Auction House-style interface instead of a new concept image. This release uses a 1030×716 WoW UI frame with dark charcoal/leather colors, brushed bronze/gold borders, outlined search/watch/spend sections, wider watch-item rows, a live **Pricing Summary** reading saved observations, and the existing interactive Price History graph integrated on the right. Its Buy Instantly and Search buttons are aligned side-by-side along the bottom-left. **Classic and Backpack** retain the narrow layout. This is purely a presentation change and does not add purchases or alter buying protections.
 
 This layout is larger than 1.39; use the existing AHWatch window scale grip if needed. Not yet tested inside WoW. Capture a screenshot after installing and report any clipped text, hidden buttons, or theme-switching problems.
+
+## AHWatch 1.42 — Ledger Art Pack integration
+
+The Ledger theme now references real TGA textures in `AHWatch/art/` (aged parchment, ruled ledger paper, torn edges, gold trim, and a leather chart backing). They are applied as subtle overlays on top of opaque backgrounds, so the functional purchase controls and text remain on top. Classic and Backpack themes are unaffected.
+
+**One-time asset install:** The binary art files are distributed separately as `AHWatch_Ledger_Art_Pack.zip` because the connected GitHub text-content uploader cannot upload binary TGA files. Close WoW, then extract the archive's `AHWatch/art/*.tga` into your existing `Interface/AddOns/AHWatch/art/` folder. After that run **Check for updates now** to install 1.42. The 1.42 updater preserves an installed `art` folder across future auto-updates. If the files are absent, WoW may not render the decoration; the Lua-created opaque backgrounds remain in place.
+
+No changes to buying or server-query logic. The texture pass has not yet been validated inside WoW.

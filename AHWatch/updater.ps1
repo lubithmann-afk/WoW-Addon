@@ -197,6 +197,15 @@ if ($remoteToc) {
             Move-Item -Path $AddonDir -Destination $backup
             try {
                 Copy-Item -Path $newToc.DirectoryName -Destination $AddonDir -Recurse -Force
+                # User-installed Ledger textures are not tracked in the source ZIP.
+                # Preserve them across version updates instead of replacing them.
+                $oldArt = Join-Path $backup "art"
+                $newArt = Join-Path $AddonDir "art"
+                if (Test-Path $oldArt) {
+                    New-Item -ItemType Directory -Force -Path $newArt | Out-Null
+                    Copy-Item -Path (Join-Path $oldArt "*") -Destination $newArt -Recurse -Force
+                    Log "Preserved local Ledger art assets." "Green"
+                }
             } catch {
                 if (Test-Path $AddonDir) { Remove-Item -Recurse -Force $AddonDir }
                 Move-Item -Path $backup -Destination $AddonDir
