@@ -11,19 +11,20 @@ local _, ns = ...
 local PALETTES = {
     -- Merchant Ledger: gilded wood frame and parchment-inspired inset.
     ledger = {
-        bg={0.31,0.235,0.14,0.98},
-        header={0.19,0.075,0.042,1},
-        border={0.91,0.68,0.25,1},
-        accent={0.98,0.78,0.35,1},
-        btn={0.32,0.13,0.07,1},
-        btnHover={0.50,0.17,0.07,1},
-        primary={0.54,0.06,0.045,1},
-        primaryHi={0.76,0.11,0.07,1},
-        danger={0.49,0.08,0.06,1},
-        dangerHi={0.69,0.11,0.07,1},
-        input={0.12,0.075,0.045,1},
-        label={1,0.89,0.67},
-        title={1,0.82,0.32,1},
+        -- Reference artwork: dark forged leather with restrained bronze trim.
+        bg={0.115,0.095,0.078,1},
+        header={0.105,0.065,0.038,1},
+        border={0.86,0.65,0.30,1},
+        accent={0.94,0.72,0.32,1},
+        btn={0.36,0.13,0.075,1},
+        btnHover={0.52,0.20,0.10,1},
+        primary={0.51,0.07,0.055,1},
+        primaryHi={0.70,0.12,0.065,1},
+        danger={0.48,0.09,0.065,1},
+        dangerHi={0.64,0.15,0.08,1},
+        input={0.055,0.045,0.038,1},
+        label={0.98,0.87,0.68},
+        title={1,0.83,0.24,1},
     },
     -- Classic now echoes the actual Auction House: smoky parchment/taupe
     -- background, dark inset search fields, bronze edges and gold lettering.
@@ -221,10 +222,10 @@ local function SkinWindow(fr)
         { C.bg[1] * 1.18, C.bg[2] * 1.18, C.bg[3] * 1.18, C.bg[4] or 1 })
     if mode == "ledger" then
         -- Solid fill prevents the world showing through transparent quest art.
-        st.bg:SetColorTexture(0.22, 0.14, 0.085, 1)
-        st.parchment:SetTexture("Interface\\QuestFrame\\QuestBG")
-        st.parchment:SetVertexColor(0.62, 0.48, 0.29, 1)
-        st.parchment:SetAlpha(0.20)
+        st.bg:SetColorTexture(0.105, 0.085, 0.068, 1)
+        st.parchment:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
+        st.parchment:SetVertexColor(0.43, 0.35, 0.27, 1)
+        st.parchment:SetAlpha(0.12)
         st.parchment:Show()
     elseif mode == "backpack" or mode == "classic" then
         st.parchment:Hide()
@@ -632,7 +633,7 @@ function ns.LayoutLedger(enabled)
         state.headerBoard:SetColorTexture(0.25, 0.135, 0.060, 0.18)
     end
     local state = ns.ledgerLayout
-    main:SetSize(enabled and 720 or 360, 716)
+    main:SetSize(enabled and 1030 or 360, 716)
     for obj, anchors in pairs(state.anchors) do
         if obj.ClearAllPoints then
             obj:ClearAllPoints()
