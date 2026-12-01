@@ -107,6 +107,33 @@ Panel(12, 575, 633, 62)
 Panel(12, 641, 633, 63)
 Panel(662, 42, 356, 662)
 
+-- Inset price-entry desk: distinguish interactive pricing controls from
+-- the search results above, without covering search rows or changing inputs.
+-- All decorations are below the controls and Ledger-only.
+local priceDesk = main:CreateTexture(nil, "ARTWORK", nil, -7)
+priceDesk:SetPoint("TOPLEFT", main, "TOPLEFT", 23, -194)
+priceDesk:SetSize(327, 95)
+priceDesk:SetColorTexture(0.17, 0.10, 0.055, 0.22)
+priceDesk:Hide()
+artwork[#artwork + 1] = priceDesk
+
+local priceRule = main:CreateTexture(nil, "ARTWORK", nil, -6)
+priceRule:SetPoint("TOPLEFT", main, "TOPLEFT", 27, -190)
+priceRule:SetSize(319, 1)
+priceRule:SetColorTexture(0.88, 0.66, 0.32, 0.45)
+priceRule:Hide()
+artwork[#artwork + 1] = priceRule
+
+-- Small antique tool marks rather than another heavy gold frame.
+for _, px in ipairs({27, 342}) do
+    local stud = main:CreateTexture(nil, "ARTWORK", nil, -5)
+    stud:SetPoint("TOPLEFT", main, "TOPLEFT", px, -189)
+    stud:SetSize(3, 3)
+    stud:SetColorTexture(0.76, 0.51, 0.22, 0.68)
+    stud:Hide()
+    artwork[#artwork + 1] = stud
+end
+
 -- Matching carved gilt trim throughout the Ledger; heavier tooling belongs
 -- to the outer binding, thinner engraved metal around each inset page.
 OrnateBorder(0, 0, 1030, 716, true)
@@ -200,7 +227,10 @@ local function Capture(obj)
     saved[obj] = a
 end
 for _, row in ipairs(ui.watchRows or {}) do Capture(row); Capture(row.info); Capture(row.name); Capture(row.age) end
-for _, obj in ipairs({ui.manualBtn, ui.goBtn, ui.resetBtn}) do Capture(obj) end 
+for _, obj in ipairs({ui.manualBtn, ui.goBtn, ui.resetBtn}) do Capture(obj) end
+local originalBrowseHint = ui.browseHint and ui.browseHint:GetText()
+Capture(ui.browseHint)
+ 
 
 -- Old narrow-window headings and spend controls are anchored into the
 -- watch-list area. Reposition them only for the Ledger theme.
@@ -259,6 +289,18 @@ end
 
 local function SetLayout(on)
     for obj in pairs(saved) do Restore(obj) end
+    if ui.browseHint then
+        if on then
+            ui.browseHint:ClearAllPoints()
+            ui.browseHint:SetPoint("TOPLEFT", main, "TOPLEFT", 34, -110)
+            ui.browseHint:SetWidth(296)
+            ui.browseHint:SetJustifyH("CENTER")
+            ui.browseHint:SetText("Search above, then select an item.\nSet your maximum price below\nand add it to your watch list.")
+            ui.browseHint:SetTextColor(0.96, 0.88, 0.70)
+        else
+            ui.browseHint:SetText(originalBrowseHint or "")
+        end
+    end
     if on then
         for i, row in ipairs(ui.watchRows or {}) do
             row:SetSize(598, 32)

@@ -2994,6 +2994,7 @@ ns.ui = {
     watchRows = watchRows, resetBtn = resetBtn, goBtn = goBtn, manualBtn = manualBtn,
     manualKeyBtn = manualKeyBtn, bindBtn = bindBtn, themeBtn = ns.themeBtn, ledgerBtn = ledgerBtn,
     spendLabel = spentLabel, spendInput = capMoney.boxes[1].box,
+    browseHint = browseHint, maxLow = maxLow, maxVs = maxVs,
 }
 
 -- Keep each button's text inside the button (long text ends in "...")
