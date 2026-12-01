@@ -606,7 +606,11 @@ function ns.LayoutLedger(enabled)
             end
         end
         for _, obj in ipairs({ main:GetChildren() }) do Capture(obj) end
-        for _, obj in ipairs({ main:GetRegions() }) do Capture(obj) end
+        -- Only relocate original text regions, not the frame-wide
+        -- background/border textures injected by the active theme.
+        for _, obj in ipairs({ main:GetRegions() }) do
+            if obj:GetObjectType() == "FontString" then Capture(obj) end
+        end
         state.divider = main:CreateTexture(nil, "BORDER", nil, 3)
         state.divider:SetPoint("TOPLEFT", main, "TOPLEFT", 360, -36)
         state.divider:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", 360, 21)
