@@ -9,6 +9,22 @@ local _, ns = ...
 
 -- Classic uses native UI. Backpack uses warm WoW bag-frame colours.
 local PALETTES = {
+    -- Merchant Ledger: gilded wood frame and parchment-inspired inset.
+    ledger = {
+        bg={0.31,0.235,0.14,0.98},
+        header={0.19,0.075,0.042,1},
+        border={0.91,0.68,0.25,1},
+        accent={0.98,0.78,0.35,1},
+        btn={0.32,0.13,0.07,1},
+        btnHover={0.50,0.17,0.07,1},
+        primary={0.54,0.06,0.045,1},
+        primaryHi={0.76,0.11,0.07,1},
+        danger={0.49,0.08,0.06,1},
+        dangerHi={0.69,0.11,0.07,1},
+        input={0.12,0.075,0.045,1},
+        label={1,0.89,0.67},
+        title={1,0.82,0.32,1},
+    },
     -- Classic now echoes the actual Auction House: smoky parchment/taupe
     -- background, dark inset search fields, bronze edges and gold lettering.
     classic = {
@@ -44,7 +60,7 @@ local PALETTES = {
 }
 
 local C = PALETTES.backpack   -- current palette; ApplyTheme repoints this
-local mode = "classic"       -- "classic" | "backpack"
+local mode = "classic"       -- "classic" | "backpack" | "ledger"
 local done = {}          -- things already set up, so switching back and forth is cheap
 local artWarned = {}
 
@@ -192,8 +208,12 @@ local function SkinWindow(fr)
     -- switching looks (Auction <-> Trader <-> Space W) doesn't leave stale colors behind.
     SafeGradient(st.bg, true, { C.bg[1] * 0.82, C.bg[2] * 0.82, C.bg[3] * 0.82, C.bg[4] or 1 },
         { C.bg[1] * 1.18, C.bg[2] * 1.18, C.bg[3] * 1.18, C.bg[4] or 1 })
-    if mode == "backpack" or mode == "classic" then
-        -- Blizzard dialog texture beneath gold-trimmed panels.
+    if mode == "ledger" then
+        -- Quest parchment is bundled with the client; darker tint keeps the
+        -- existing white and golden text readable in all panels.
+        st.bg:SetTexture("Interface\\QuestFrame\\QuestBG")
+        st.bg:SetVertexColor(0.59, 0.44, 0.27, 1)
+    elseif mode == "backpack" or mode == "classic" then
         st.bg:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
         if mode == "classic" then
             st.bg:SetVertexColor(0.84, 0.80, 0.72, 1)
@@ -335,7 +355,7 @@ local function RefreshButton(b)
         -- A vertical gradient plus a raised bevel instead of a flat fill,
         -- so it reads as a real button rather than a colored rectangle.
         SafeGradient(st.bg, true, { c[1] * 0.78, c[2] * 0.78, c[3] * 0.78, a }, { c[1] * 1.28, c[2] * 1.28, c[3] * 1.28, a })
-    elseif mode == "backpack" or mode == "classic" then
+    elseif mode == "backpack" or mode == "classic" or mode == "ledger" then
         local t = TINT[hovered and (role .. "Hi") or role] or TINT.btn
         local a = b:IsEnabled() and (t[4] or 1) or 0.5
         for _, p in ipairs(st.parts) do p:SetVertexColor(t[1], t[2], t[3], a) end
@@ -554,9 +574,16 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
 ev:SetScript("OnEvent", function(_, _, name)
     if name == "AHWatch" then
-        if AHWatchDB and AHWatchDB.theme ~= "classic" and AHWatchDB.theme ~= "backpack" then
-            AHWatchDB.theme = "backpack"
+        if AHWatchDB then
+            if not AHWatchDB.merchantLedgerOffered then
+                -- Show the newly selected theme once on existing installs.
+                -- Later user selections are preserved.
+                AHWatchDB.theme = "ledger"
+                AHWatchDB.merchantLedgerOffered = true
+            elseif AHWatchDB.theme ~= "classic" and AHWatchDB.theme ~= "backpack" and AHWatchDB.theme ~= "ledger" then
+                AHWatchDB.theme = "ledger"
+            end
         end
-        ns.ApplyTheme((AHWatchDB and AHWatchDB.theme) or "backpack")
+        ns.ApplyTheme((AHWatchDB and AHWatchDB.theme) or "ledger")
     end
 end)
