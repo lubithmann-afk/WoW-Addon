@@ -841,8 +841,8 @@ function ns.SetGraphEmbedded(embedded)
     ns.graphEmbedded = embedded and true or false
     g:ClearAllPoints()
     if embedded then
-        g:SetSize(334, 610)
-        g:SetPoint("TOPLEFT", main, "TOPLEFT", 367, -40)
+        g:SetSize(340, 530)
+        g:SetPoint("TOPLEFT", main, "TOPLEFT", 673, -100)
         g:Show()
     else
         g:SetSize(340, 515)
