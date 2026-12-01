@@ -647,10 +647,13 @@ function ns.LayoutLedger(enabled)
         main.CloseButton:ClearAllPoints()
         main.CloseButton:SetPoint("TOPRIGHT", main, "TOPRIGHT", -3, -3)
     end
-    state.divider:SetShown(enabled)
-    state.panel:SetShown(enabled)
-    state.watchBoard:SetShown(enabled)
-    state.headerBoard:SetShown(enabled)
+    -- 1.41: the final reference layout owns all separators and panels.
+    -- Hide the old orange 1.39 skin layers (including the vertical gold
+    -- rule that crossed the pricing summary) while Ledger is selected.
+    state.divider:Hide()
+    state.panel:Hide()
+    state.watchBoard:Hide()
+    state.headerBoard:Hide()
     if ns.SetGraphEmbedded then ns.SetGraphEmbedded(enabled) end
     if enabled then
         -- A saved narrow-frame position can otherwise push the wider window off screen.
