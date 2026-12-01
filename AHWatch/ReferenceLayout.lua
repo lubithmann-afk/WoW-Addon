@@ -35,16 +35,16 @@ local function Panel(x, y, w, h, heading)
 end
 
 -- Real panels, not screenshot backgrounds: existing controls remain clickable.
-Panel(12, 42, 633, 258)
+Panel(12, 42, 346, 258)
 Panel(372, 57, 273, 238, "Pricing Summary")
-Panel(12, 307, 633, 229)
-Panel(12, 540, 633, 91)
-Panel(12, 635, 633, 69)
-Panel(662, 42, 356, 627)
+Panel(12, 307, 633, 264, "Watched Items")
+Panel(12, 575, 633, 62)
+Panel(12, 641, 633, 63)
+Panel(662, 42, 356, 662)
 
 -- The target artwork has fine gilded inset separators rather than thick orange blocks.
 Solid(16, 307, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
-Solid(16, 540, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
+Solid(16, 575, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
 
 local function Text(x, y, size, color)
     local t = main:CreateFontString(nil, "OVERLAY", size or "GameFontHighlight")
@@ -78,7 +78,7 @@ local function Capture(obj)
     end
     saved[obj] = a
 end
-for _, row in ipairs(ui.watchRows or {}) do Capture(row); Capture(row.info); Capture(row.name) end
+for _, row in ipairs(ui.watchRows or {}) do Capture(row); Capture(row.info); Capture(row.name); Capture(row.age) end
 for _, obj in ipairs({ui.manualBtn, ui.goBtn, ui.resetBtn}) do Capture(obj) end
 
 local function Restore(obj)
@@ -91,31 +91,58 @@ local function Restore(obj)
     end
 end
 
+-- A slim green progress indicator per watched row. It advances when a
+-- completed AH search is observed (not while buying or while throttled).
+-- Rechecking the item restarts the visual fill, even if the prior bar is full.
+local bars = {}
+for _, row in ipairs(ui.watchRows or {}) do
+    local bg = row:CreateTexture(nil,"ARTWORK")
+    bg:SetColorTexture(0.04,0.13,0.06,0.95)
+    bg:SetPoint("BOTTOMLEFT",row,"BOTTOMLEFT",31,1)
+    bg:SetSize(440,3)
+    bg:Hide()
+    local fill = row:CreateTexture(nil,"OVERLAY")
+    fill:SetColorTexture(0.18,0.90,0.33,1)
+    fill:SetPoint("LEFT",bg,"LEFT",0,0)
+    fill:SetSize(1,3)
+    fill:Hide()
+    bars[row] = {bg=bg,fill=fill,stamp=nil,started=nil}
+end
+
 local function SetLayout(on)
     for obj in pairs(saved) do Restore(obj) end
     if on then
-        for _, row in ipairs(ui.watchRows or {}) do
-            row:SetWidth(598)
-            row.name:SetWidth(360)
-            row.info:SetWidth(510)
+        for i, row in ipairs(ui.watchRows or {}) do
+            row:SetSize(598, 32)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT",main,"TOPLEFT",20,-329-(i-1)*34)
+            row.name:SetWidth(300)
+            row.info:SetWidth(475)
+            row.age:SetWidth(94)
+            row.age:ClearAllPoints()
+            row.age:SetPoint("TOPRIGHT",row,"TOPRIGHT",-60,-2)
         end
         if ui.manualBtn then
             ui.manualBtn:SetWidth(288)
             ui.manualBtn:ClearAllPoints()
-            ui.manualBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",24,55)
+            ui.manualBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",24,40)
         end
         if ui.goBtn then
             ui.goBtn:SetSize(292,30)
             ui.goBtn:ClearAllPoints()
-            ui.goBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",330,53)
+            ui.goBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",330,38)
         end
         if ui.resetBtn then
             ui.resetBtn:ClearAllPoints()
-            ui.resetBtn:SetPoint("TOPLEFT",main,"TOPLEFT",530,-575)
+            ui.resetBtn:SetPoint("TOPLEFT",main,"TOPLEFT",530,-598)
         end
     end
     design:SetShown(on)
     for _, obj in ipairs(paint) do obj:SetShown(on) end
+    for row, bar in pairs(bars) do
+        bar.bg:SetShown(on and row:IsShown())
+        bar.fill:SetShown(on and row:IsShown() and bar.stamp ~= nil)
+    end
 end
 
 local function DisplayMoney(n)
@@ -162,6 +189,27 @@ end
 
 local clock = 0
 design:SetScript("OnUpdate", function(_,elapsed)
+    if not design:IsShown() then return end
+    -- React immediately to new completed searches, then fill over 0.65s.
+    for row, bar in pairs(bars) do
+        local stamp = row.ahwScanAt
+        local active = row:IsShown() and row.index ~= nil
+        bar.bg:SetShown(active)
+        if active and stamp and stamp ~= bar.stamp then
+            bar.stamp = stamp
+            bar.started = GetTime()
+        elseif not active then
+            bar.stamp = nil
+            bar.started = nil
+        end
+        if active and bar.started then
+            local fraction = math.min(1, math.max(0, (GetTime()-bar.started)/0.65))
+            bar.fill:SetWidth(math.max(1,440*fraction))
+            bar.fill:Show()
+        else
+            bar.fill:Hide()
+        end
+    end
     clock = clock + elapsed
     if clock < 0.5 then return end
     clock = 0
