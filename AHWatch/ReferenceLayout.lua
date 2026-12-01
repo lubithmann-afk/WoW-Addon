@@ -8,13 +8,14 @@ local design = CreateFrame("Frame", nil, main)
 design:SetAllPoints(main)
 design:EnableMouse(false)
 design:Hide()
-local panels = {}
+local paint = {}
 
 local function Solid(x, y, w, h, color, layer, sub)
-    local t = design:CreateTexture(nil, layer or "BORDER", nil, sub or 0)
+    local t = main:CreateTexture(nil, "BACKGROUND", nil, (sub or 0) - 4)
     t:SetPoint("TOPLEFT", main, "TOPLEFT", x, -y)
     t:SetSize(w, h)
     t:SetColorTexture(unpack(color))
+    paint[#paint+1] = t
     return t
 end
 
@@ -25,7 +26,8 @@ local function Panel(x, y, w, h, heading)
     Solid(x + 5, y + 5, w - 10, h - 10, {0.16, 0.13, 0.10, 0.98}, "BORDER", 2)
     Solid(x + 8, y + 7, w - 16, 1, {0.84, 0.65, 0.31, 0.30}, "BORDER", 3)
     if heading then
-        local fs = design:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local fs = main:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        paint[#paint+1] = fs
         fs:SetPoint("TOPLEFT", main, "TOPLEFT", x + 13, -(y + 11))
         fs:SetText(heading)
         fs:SetTextColor(1, 0.81, 0.27)
@@ -45,7 +47,8 @@ Solid(16, 307, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
 Solid(16, 540, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
 
 local function Text(x, y, size, color)
-    local t = design:CreateFontString(nil, "OVERLAY", size or "GameFontHighlight")
+    local t = main:CreateFontString(nil, "OVERLAY", size or "GameFontHighlight")
+    paint[#paint+1] = t
     t:SetPoint("TOPLEFT", main, "TOPLEFT", x, -y)
     t:SetWidth(244)
     t:SetJustifyH("LEFT")
@@ -112,6 +115,7 @@ local function SetLayout(on)
         end
     end
     design:SetShown(on)
+    for _, obj in ipairs(paint) do obj:SetShown(on) end
 end
 
 local function DisplayMoney(n)
