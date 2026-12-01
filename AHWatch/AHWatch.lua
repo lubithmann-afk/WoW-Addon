@@ -3065,10 +3065,10 @@ end)
 manualBtn:SetScript("OnClick", function() if CurrentTab() == "buy" then BuyGo() end end)
 -- Brief visual click feedback for Buy instantly (mouse and bound keys).
 -- The overlay never intercepts input and does not submit extra purchases.
-do
-    local flash = manualBtn:CreateTexture(nil, "OVERLAY")
-    flash:SetPoint("TOPLEFT", manualBtn, "TOPLEFT", 5, -3)
-    flash:SetPoint("BOTTOMRIGHT", manualBtn, "BOTTOMRIGHT", -5, 3)
+function ns.SetupBuyClickAnimation(button)
+    local flash = button:CreateTexture(nil, "OVERLAY")
+    flash:SetPoint("TOPLEFT", button, "TOPLEFT", 5, -3)
+    flash:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -5, 3)
     flash:SetColorTexture(1, 0.87, 0.35, 0.48)
     flash:Hide()
     local group = flash:CreateAnimationGroup()
@@ -3083,13 +3083,14 @@ do
     fadeOut:SetFromAlpha(0.60)
     fadeOut:SetToAlpha(0.0)
     group:SetScript("OnFinished", function() flash:Hide() end)
-    manualBtn:HookScript("OnClick", function()
+    button:HookScript("OnClick", function()
         if group:IsPlaying() then group:Stop() end
         flash:SetAlpha(0)
         flash:Show()
         group:Play()
     end)
 end
+ns.SetupBuyClickAnimation(manualBtn)
 cancelBtn:SetScript("OnClick", CancelBuy)
 f:SetScript("OnShow", Update)
 
