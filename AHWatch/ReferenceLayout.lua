@@ -19,6 +19,23 @@ local function Solid(x, y, w, h, color, layer, sub)
     return t
 end
 
+-- Actual texture assets from the AHWatch Ledger Art Pack. They are optional:
+-- all functional frames and the opaque panel fills remain without the files.
+-- The updater preserves the art directory once the pack has been installed.
+local artwork = {}
+local function Art(x, y, w, h, file, alpha, tint, parent)
+    local host = parent or main
+    local t = host:CreateTexture(nil, "BACKGROUND", nil, -1)
+    if host == main then t:SetPoint("TOPLEFT", main, "TOPLEFT", x, -y) else t:SetAllPoints() end
+    if host == main then t:SetSize(w, h) end
+    t:SetTexture("Interface\\AddOns\\AHWatch\\art\\" .. file .. ".tga")
+    if tint then t:SetVertexColor(tint[1],tint[2],tint[3],1) end
+    t:SetAlpha(alpha or 1)
+    t:Hide()
+    artwork[#artwork+1] = t
+    return t
+end
+
 -- Textured dark panels with two thin embossed gold borders.
 local function Panel(x, y, w, h, heading)
     Solid(x, y, w, h, {0.64, 0.43, 0.18, 0.85}, "BORDER", 0)
@@ -41,6 +58,21 @@ Panel(12, 307, 633, 264, "Watched Items")
 Panel(12, 575, 633, 62)
 Panel(12, 641, 633, 63)
 Panel(662, 42, 356, 662)
+
+-- Parchment textures sit above the solid dark panel fills, not over controls.
+-- They are intentionally tinted and translucent so WoW's golden text stays clear.
+Art(20, 50, 330, 242, "parchment_panel", 0.42, {0.49,0.42,0.32})
+Art(380, 65, 257, 220, "ledger_ruled_page", 0.42, {0.49,0.42,0.33})
+Art(20, 315, 617, 246, "ledger_ruled_page", 0.32, {0.46,0.38,0.29})
+Art(20, 581, 617, 50, "torn_parchment_strip", 0.35, {0.50,0.41,0.30})
+Art(20, 647, 617, 50, "parchment_panel", 0.25, {0.42,0.34,0.27})
+Art(674, 50, 332, 650, "dark_chart_panel", 0.45, {0.75,0.65,0.55})
+-- Torn side edges and flourishes lend a physical ledger quality.
+Art(18, 322, 20, 237, "torn_edge_left", 0.35, {0.64,0.48,0.32})
+Art(619, 322, 18, 237, "torn_edge_right", 0.35, {0.64,0.48,0.32})
+Art(20, 531, 615, 28, "gold_divider", 0.45, {0.80,0.68,0.45})
+Art(600, 19, 34, 34, "gold_corner", 0.8, {0.80,0.75,0.60})
+
 
 -- The target artwork has fine gilded inset separators rather than thick orange blocks.
 Solid(16, 307, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
@@ -181,6 +213,7 @@ local function SetLayout(on)
     if labels.watch then labels.watch:SetShown(not on) end
     design:SetShown(on)
     for _, obj in ipairs(paint) do obj:SetShown(on) end
+    for _, obj in ipairs(artwork) do obj:SetShown(on) end
     for row, bar in pairs(bars) do
         bar.bg:SetShown(on and row:IsShown())
         bar.fill:SetShown(on and row:IsShown() and bar.stamp ~= nil)
