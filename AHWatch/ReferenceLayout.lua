@@ -25,10 +25,10 @@ end
 local artwork = {}
 local function Art(x, y, w, h, file, alpha, tint, parent)
     local host = parent or main
-    local t = host:CreateTexture(nil, "BACKGROUND", nil, -1)
+    local t = host:CreateTexture(nil, "ARTWORK", nil, -8)
     if host == main then t:SetPoint("TOPLEFT", main, "TOPLEFT", x, -y) else t:SetAllPoints() end
     if host == main then t:SetSize(w, h) end
-    t:SetTexture("Interface\\AddOns\\AHWatch\\art\\" .. file .. ".tga")
+    t:SetTexture("Interface\\AddOns\\AHWatch\\art\\" .. file)
     if tint then t:SetVertexColor(tint[1],tint[2],tint[3],1) end
     t:SetAlpha(alpha or 1)
     t:Hide()

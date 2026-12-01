@@ -203,8 +203,16 @@ if ($remoteToc) {
                 $newArt = Join-Path $AddonDir "art"
                 if (Test-Path $oldArt) {
                     New-Item -ItemType Directory -Force -Path $newArt | Out-Null
-                    Copy-Item -Path (Join-Path $oldArt "*") -Destination $newArt -Recurse -Force
-                    Log "Preserved local Ledger art assets." "Green"
+                    # The bundled GitHub art is now authoritative. Only
+                    # preserve files not supplied by the new release.
+                    Get-ChildItem -LiteralPath $oldArt -File -ErrorAction SilentlyContinue |
+                        ForEach-Object {
+                            $target = Join-Path $newArt $_.Name
+                            if (-not (Test-Path -LiteralPath $target)) {
+                                Copy-Item -LiteralPath $_.FullName -Destination $target
+                            }
+                        }
+                    Log "Retained extra local art without overwriting bundled textures." "Green"
                 }
             } catch {
                 if (Test-Path $AddonDir) { Remove-Item -Recurse -Force $AddonDir }
