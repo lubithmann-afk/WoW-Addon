@@ -47,7 +47,14 @@ local function Panel(x, y, w, h, heading)
         paint[#paint+1] = fs
         fs:SetPoint("TOPLEFT", main, "TOPLEFT", x + 13, -(y + 11))
         fs:SetText(heading)
-        fs:SetTextColor(1, 0.81, 0.27)
+        fs:SetTextColor(1, 0.84, 0.35)
+        -- A fine bookkeeper's rule below the title, not through the values.
+        local underline = main:CreateTexture(nil, "ARTWORK", nil, -6)
+        underline:SetPoint("TOPLEFT", main, "TOPLEFT", x + 12, -(y + 28))
+        underline:SetSize(w - 24, 1)
+        underline:SetColorTexture(0.90, 0.70, 0.34, 0.26)
+        underline:Hide()
+        artwork[#artwork + 1] = underline
     end
 end
 
@@ -61,18 +68,35 @@ Panel(662, 42, 356, 662)
 
 -- Parchment textures sit above the solid dark panel fills, not over controls.
 -- They are intentionally tinted and translucent so WoW's golden text stays clear.
-Art(20, 50, 330, 242, "parchment_panel", 0.72, {0.72,0.61,0.47})
-Art(380, 65, 257, 220, "ledger_ruled_page", 0.67, {0.65,0.56,0.43})
-Art(20, 315, 617, 246, "ledger_ruled_page", 0.55, {0.64,0.52,0.39})
-Art(20, 581, 617, 50, "torn_parchment_strip", 0.60, {0.64,0.51,0.38})
-Art(20, 647, 617, 50, "parchment_panel", 0.46, {0.56,0.46,0.36})
-Art(674, 50, 332, 650, "dark_chart_panel", 0.62, {0.87,0.78,0.69})
+Art(20, 50, 330, 242, "parchment_panel", 0.56, {0.61,0.52,0.42})
+Art(380, 65, 257, 220, "ledger_ruled_page", 0.53, {0.59,0.51,0.41})
+Art(20, 315, 617, 246, "ledger_ruled_page", 0.44, {0.58,0.49,0.39})
+Art(20, 581, 617, 50, "torn_parchment_strip", 0.39, {0.57,0.47,0.37})
+Art(20, 647, 617, 50, "parchment_panel", 0.35, {0.53,0.45,0.36})
+Art(674, 50, 332, 650, "dark_chart_panel", 0.53, {0.78,0.68,0.57})
 -- Torn side edges and flourishes lend a physical ledger quality.
-Art(18, 322, 20, 237, "torn_edge_left", 0.68, {0.82,0.65,0.45})
-Art(619, 322, 18, 237, "torn_edge_right", 0.68, {0.82,0.65,0.45})
-Art(20, 531, 615, 28, "gold_divider", 0.45, {0.80,0.68,0.45})
-Art(600, 19, 34, 34, "gold_corner", 0.8, {0.80,0.75,0.60})
+Art(18, 322, 20, 237, "torn_edge_left", 0.42, {0.69,0.56,0.42})
+Art(619, 322, 18, 237, "torn_edge_right", 0.42, {0.69,0.56,0.42})
+Art(20, 531, 615, 28, "gold_divider", 0.21, {0.72,0.60,0.43})
+-- Removed the floating gold-corner artwork that was not attached to a panel.
 
+
+-- Ledger ruling and the red ink accounting margin, kept faint so that
+-- printed item text and the green scan progress bars stay legible.
+local margin = main:CreateTexture(nil, "ARTWORK", nil, -7)
+margin:SetPoint("TOPLEFT", main, "TOPLEFT", 58, -350)
+margin:SetSize(1, 204)
+margin:SetColorTexture(0.40, 0.19, 0.14, 0.23)
+margin:Hide()
+artwork[#artwork + 1] = margin
+for i = 1, 8 do
+    local rule = main:CreateTexture(nil, "ARTWORK", nil, -7)
+    rule:SetPoint("TOPLEFT", main, "TOPLEFT", 35, -(365 + i * 22))
+    rule:SetSize(579, 1)
+    rule:SetColorTexture(0.31, 0.23, 0.16, 0.08)
+    rule:Hide()
+    artwork[#artwork + 1] = rule
+end
 
 -- The target artwork has fine gilded inset separators rather than thick orange blocks.
 Solid(16, 307, 625, 2, {0.86, 0.64, 0.25, 1}, "BORDER", 4)
@@ -97,6 +121,10 @@ local vendor = Text(389, 199, "GameFontHighlight")
 local maximum = Text(389, 224, "GameFontHighlight")
 local help = Text(389, 258, "GameFontHighlightSmall", {0.78,0.70,0.51})
 help:SetText("Prices shown per item · saved AH scans")
+-- Softer cream reads more like ink on aged paper than stark white.
+for _, value in ipairs({title, available, market, last, vendor, maximum}) do
+    value:SetTextColor(0.97, 0.90, 0.76)
+end
 local summary = { title=title, available=available, market=market, last=last, vendor=vendor, maximum=maximum }
 
 local ui = ns.ui or {}
@@ -149,6 +177,12 @@ end
 -- Rechecking the item restarts the visual fill, even if the prior bar is full.
 local bars = {}
 for _, row in ipairs(ui.watchRows or {}) do
+    -- A translucent ink-wash strip separates entries without covering text.
+    local entry = row:CreateTexture(nil, "ARTWORK", nil, -7)
+    entry:SetPoint("TOPLEFT", row, "TOPLEFT", 28, -1)
+    entry:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -34, 1)
+    entry:SetColorTexture(0.20, 0.14, 0.085, 0.13)
+    entry:Hide()
     local bg = row:CreateTexture(nil,"ARTWORK")
     bg:SetColorTexture(0.04,0.13,0.06,0.95)
     bg:SetPoint("BOTTOMLEFT",row,"BOTTOMLEFT",33,1)
@@ -159,7 +193,7 @@ for _, row in ipairs(ui.watchRows or {}) do
     fill:SetPoint("LEFT",bg,"LEFT",0,0)
     fill:SetSize(1,3)
     fill:Hide()
-    bars[row] = {bg=bg,fill=fill,stamp=nil,started=nil}
+    bars[row] = {bg=bg,fill=fill,entry=entry,stamp=nil,started=nil}
 end
 
 local function SetLayout(on)
@@ -190,6 +224,8 @@ local function SetLayout(on)
             ui.goBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",330,38)
         end
         if labels.spend then
+            labels.spend:SetWidth(116)
+            labels.spend:SetWordWrap(false)
             labels.spend:ClearAllPoints()
             labels.spend:SetPoint("TOPLEFT",main,"TOPLEFT",22,-583)
         end
@@ -216,6 +252,7 @@ local function SetLayout(on)
     for _, obj in ipairs(artwork) do obj:SetShown(on) end
     for row, bar in pairs(bars) do
         bar.bg:SetShown(on and row:IsShown())
+        bar.entry:SetShown(on and row:IsShown())
         bar.fill:SetShown(on and row:IsShown() and bar.stamp ~= nil)
     end
 end
@@ -270,6 +307,7 @@ design:SetScript("OnUpdate", function(_,elapsed)
         local stamp = row.ahwScanAt
         local active = row:IsShown() and row.index ~= nil
         bar.bg:SetShown(active)
+        bar.entry:SetShown(active)
         if not active or row.index ~= bar.itemID then
             bar.stamp = nil
             bar.started = nil
