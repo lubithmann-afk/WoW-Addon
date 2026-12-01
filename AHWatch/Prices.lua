@@ -835,6 +835,24 @@ hideBtn:HookScript("OnEnter", function(self)
 end)
 hideBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
+-- When docked, draw the graph on a matching leather-bound sheet instead
+-- of keeping the standalone Blizzard black inset. The price plot itself is
+-- still dark for contrast, and no live graph calculations are changed.
+local ledgerGraphPaper = g:CreateTexture(nil, "ARTWORK", nil, -8)
+ledgerGraphPaper:SetPoint("TOPLEFT", g, "TOPLEFT", 5, -23)
+ledgerGraphPaper:SetPoint("BOTTOMRIGHT", g, "BOTTOMRIGHT", -5, 7)
+ledgerGraphPaper:SetTexture("Interface\\AddOns\\AHWatch\\art\\parchment_panel")
+ledgerGraphPaper:SetVertexColor(0.41, 0.32, 0.23, 1)
+ledgerGraphPaper:SetAlpha(0.78)
+ledgerGraphPaper:Hide()
+
+local ledgerGraphHeader = g:CreateTexture(nil, "ARTWORK", nil, -7)
+ledgerGraphHeader:SetPoint("TOPLEFT", g, "TOPLEFT", 7, -23)
+ledgerGraphHeader:SetPoint("TOPRIGHT", g, "TOPRIGHT", -7, -23)
+ledgerGraphHeader:SetHeight(25)
+ledgerGraphHeader:SetColorTexture(0.17, 0.095, 0.045, 0.77)
+ledgerGraphHeader:Hide()
+
 -- Ledger view docks the existing real-time Price History inside the wide
 -- parent. The ordinary independent pane returns for Classic/Backpack.
 function ns.SetGraphEmbedded(embedded)
@@ -849,6 +867,14 @@ function ns.SetGraphEmbedded(embedded)
         g:SetPoint("TOPLEFT", main, "TOPRIGHT", 2, 0)
         g:SetShown(not (AHWatchDB and AHWatchDB.graphHidden))
     end
+    -- The native independent-window art is not appropriate inside Ledger.
+    -- Restore it exactly when switching to Classic/Backpack.
+    if g.NineSlice then g.NineSlice:SetShown(not embedded) end
+    if g.Inset then g.Inset:SetShown(not embedded) end
+    if g.Bg then g.Bg:SetShown(not embedded) end
+    if g.TopTileStreaks then g.TopTileStreaks:SetShown(not embedded) end
+    ledgerGraphPaper:SetShown(embedded)
+    ledgerGraphHeader:SetShown(embedded)
     hideBtn:SetShown(not embedded)
     showPricesBtn:SetShown(not embedded and AHWatchDB and AHWatchDB.graphHidden and true or false)
 end

@@ -153,7 +153,7 @@ Art(20, 315, 617, 246, "ledger_ruled_page", 0.44, {0.58,0.49,0.39})
 -- A quieter inset page replaces the harsh, pixelated torn strip at Spend Limit.
 Art(20, 581, 617, 50, "parchment_panel", 0.31, {0.52,0.45,0.36})
 Art(20, 647, 617, 50, "parchment_panel", 0.25, {0.47,0.41,0.34})
-Art(674, 50, 332, 650, "dark_chart_panel", 0.53, {0.78,0.68,0.57})
+-- Graph card textures are now controlled by Prices.lua within the graph frame.
 -- Torn side edges and flourishes lend a physical ledger quality.
 Art(18, 322, 20, 237, "torn_edge_left", 0.42, {0.69,0.56,0.42})
 Art(619, 322, 18, 237, "torn_edge_right", 0.42, {0.69,0.56,0.42})
@@ -207,10 +207,13 @@ end
 -- the text, never through the center of the glyphs.
 local summaryRowYs = {98, 122, 146, 170, 194, 218}
 for _, topY in ipairs(summaryRowYs) do
-    local line = main:CreateTexture(nil, "ARTWORK", nil, -6)
-    line:SetPoint("TOPLEFT", main, "TOPLEFT", 391, -(topY + 15))
-    line:SetSize(237, 1)
-    line:SetColorTexture(0.36, 0.22, 0.12, 0.30)
+    -- Draw OVER the parchment (rather than below it): the textured page
+    -- covers ARTWORK rules, which is why 1.49 looked blank in game.
+    -- The rule is one pixel below each live FontString's visual baseline.
+    local line = main:CreateTexture(nil, "OVERLAY", nil, -7)
+    line:SetPoint("TOPLEFT", main, "TOPLEFT", 391, -(topY + 16))
+    line:SetSize(236, 1)
+    line:SetColorTexture(0.28, 0.14, 0.07, 0.78)
     line:Hide()
     artwork[#artwork + 1] = line
 end
