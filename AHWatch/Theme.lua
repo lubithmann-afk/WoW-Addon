@@ -9,6 +9,23 @@ local _, ns = ...
 
 -- Classic uses native UI. Backpack uses warm WoW bag-frame colours.
 local PALETTES = {
+    -- Classic now echoes the actual Auction House: smoky parchment/taupe
+    -- background, dark inset search fields, bronze edges and gold lettering.
+    classic = {
+        bg={0.245,0.222,0.185,0.98},
+        header={0.175,0.098,0.055,1},
+        border={0.91,0.69,0.28,1},
+        accent={0.80,0.58,0.22,1},
+        btn={0.40,0.17,0.11,1},
+        btnHover={0.52,0.23,0.12,1},
+        primary={0.52,0.10,0.065,1},
+        primaryHi={0.66,0.14,0.075,1},
+        danger={0.49,0.13,0.07,1},
+        dangerHi={0.62,0.19,0.085,1},
+        input={0.075,0.06,0.05,1},
+        label={0.95,0.84,0.59},
+        title={1,0.84,0.16,1},
+    },
     backpack = {
         bg={0.19,0.135,0.085,0.98},
         header={0.15,0.075,0.032,1},
@@ -35,7 +52,7 @@ local artWarned = {}
 -- which has real 3D shading baked into its textures - that's what read as
 -- "more 3D" than the flat-colored reskins. Everything else still gets the
 -- full reskin (colored background/border/buttons/inputs).
-local function skinned() return mode ~= "classic" end
+local function skinned() return true end
 
 ------------------------------------------------------------
 -- Small building blocks
@@ -175,10 +192,14 @@ local function SkinWindow(fr)
     -- switching looks (Auction <-> Trader <-> Space W) doesn't leave stale colors behind.
     SafeGradient(st.bg, true, { C.bg[1] * 0.82, C.bg[2] * 0.82, C.bg[3] * 0.82, C.bg[4] or 1 },
         { C.bg[1] * 1.18, C.bg[2] * 1.18, C.bg[3] * 1.18, C.bg[4] or 1 })
-    if mode == "backpack" then
-        -- Familiar Blizzard dialog texture under warm gold-trimmed panels.
+    if mode == "backpack" or mode == "classic" then
+        -- Blizzard dialog texture beneath gold-trimmed panels.
         st.bg:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
-        st.bg:SetVertexColor(0.80, 0.62, 0.40, 1)
+        if mode == "classic" then
+            st.bg:SetVertexColor(0.84, 0.80, 0.72, 1)
+        else
+            st.bg:SetVertexColor(0.80, 0.62, 0.40, 1)
+        end
     end
     SafeGradient(st.header, true, { C.header[1] * 1.35, C.header[2] * 1.35, C.header[3] * 1.35, 1 },
         { C.header[1] * 0.75, C.header[2] * 0.75, C.header[3] * 0.75, 1 })
@@ -314,7 +335,7 @@ local function RefreshButton(b)
         -- A vertical gradient plus a raised bevel instead of a flat fill,
         -- so it reads as a real button rather than a colored rectangle.
         SafeGradient(st.bg, true, { c[1] * 0.78, c[2] * 0.78, c[3] * 0.78, a }, { c[1] * 1.28, c[2] * 1.28, c[3] * 1.28, a })
-    elseif mode == "backpack" then
+    elseif mode == "backpack" or mode == "classic" then
         local t = TINT[hovered and (role .. "Hi") or role] or TINT.btn
         local a = b:IsEnabled() and (t[4] or 1) or 0.5
         for _, p in ipairs(st.parts) do p:SetVertexColor(t[1], t[2], t[3], a) end
