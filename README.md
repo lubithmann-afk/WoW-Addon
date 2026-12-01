@@ -31,3 +31,9 @@ Bump `## Version:` in `AHWatch/AHWatch.toc` and push to `main`. Everyone's copy 
 Selecting **Ledger** now uses a 720×716 parent window: existing search, watch list, spend limits, and the manual Buy buttons stay in the left column, with the live Price History panel docked inside the right column. The interface uses a dark, opaque parchment-and-wood palette with gold dividers and inset watch/search areas. Selecting **Classic** or **Backpack** restores the original narrow window and detachable graph. No changes were made to order sizing, pricing checks, saved data, or buying automation.
 
 **Testing note:** This is the first wide-layout build and still needs in-game validation on different UI scales. If your screen is small, try reducing UI scale in AHWatch settings, or switch to Classic/Backpack. Existing saved window positions may need dragging after widening.
+
+## AHWatch 1.40 — reference design implementation
+
+The **Ledger** look is now implemented as an interactive, dark Auction House-style interface instead of a new concept image. This release uses a 1030×716 WoW UI frame with dark charcoal/leather colors, brushed bronze/gold borders, outlined search/watch/spend sections, wider watch-item rows, a live **Pricing Summary** reading saved observations, and the existing interactive Price History graph integrated on the right. Its Buy Instantly and Search buttons are aligned side-by-side along the bottom-left. **Classic and Backpack** retain the narrow layout. This is purely a presentation change and does not add purchases or alter buying protections.
+
+This layout is larger than 1.39; use the existing AHWatch window scale grip if needed. Not yet tested inside WoW. Capture a screenshot after installing and report any clipped text, hidden buttons, or theme-switching problems.
