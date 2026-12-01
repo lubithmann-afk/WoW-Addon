@@ -157,6 +157,10 @@ local function SkinWindow(fr)
         end
         st.bg = fr:CreateTexture(nil, "BACKGROUND", nil, -8)
         st.bg:SetAllPoints()
+        -- Decorative parchment must never replace the fully opaque base:
+        -- many WoW quest textures contain transparent areas.
+        st.parchment = fr:CreateTexture(nil, "BACKGROUND", nil, -7)
+        st.parchment:SetAllPoints()
         -- Optional custom backdrop art. Which file to use depends on the
         -- active theme's `art` key, so it's retextured on every color
         -- refresh below rather than fixed at creation. Given an explicit
@@ -193,7 +197,7 @@ local function SkinWindow(fr)
         st.shade:SetPoint("BOTTOMLEFT")
         st.shade:SetPoint("BOTTOMRIGHT")
         st.shade:SetHeight(34)
-        st.mine = { st.bg, st.header, st.accent, st.gloss, st.shade }
+        st.mine = { st.bg, st.parchment, st.header, st.accent, st.gloss, st.shade }
         if st.art then table.insert(st.mine, st.art) end
         if st.scrim then table.insert(st.mine, st.scrim) end
         st.outline = Outline(fr, C.border)
@@ -216,11 +220,14 @@ local function SkinWindow(fr)
     SafeGradient(st.bg, true, { C.bg[1] * 0.82, C.bg[2] * 0.82, C.bg[3] * 0.82, C.bg[4] or 1 },
         { C.bg[1] * 1.18, C.bg[2] * 1.18, C.bg[3] * 1.18, C.bg[4] or 1 })
     if mode == "ledger" then
-        -- Quest parchment is bundled with the client; darker tint keeps the
-        -- existing white and golden text readable in all panels.
-        st.bg:SetTexture("Interface\\QuestFrame\\QuestBG")
-        st.bg:SetVertexColor(0.59, 0.44, 0.27, 1)
+        -- Solid fill prevents the world showing through transparent quest art.
+        st.bg:SetColorTexture(0.22, 0.14, 0.085, 1)
+        st.parchment:SetTexture("Interface\\QuestFrame\\QuestBG")
+        st.parchment:SetVertexColor(0.62, 0.48, 0.29, 1)
+        st.parchment:SetAlpha(0.20)
+        st.parchment:Show()
     elseif mode == "backpack" or mode == "classic" then
+        st.parchment:Hide()
         st.bg:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
         if mode == "classic" then
             st.bg:SetVertexColor(0.84, 0.80, 0.72, 1)
@@ -236,6 +243,7 @@ local function SkinWindow(fr)
     for _, l in ipairs(st.outline) do l:SetColorTexture(C.border[1], C.border[2], C.border[3], C.border[4] or 1) end
     for _, t in ipairs(st.template) do t.obj:SetShown(not skinned() and t.shown) end
     ShowList(st.mine, skinned())
+    st.parchment:SetShown(mode == "ledger")
     ShowList(st.ledgerInner, mode == "ledger")
     st.ledgerDivider:SetShown(mode == "ledger")
     if st.art then

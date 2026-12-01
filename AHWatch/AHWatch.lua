@@ -2041,7 +2041,7 @@ local function CurrentTheme()
 end
 local function ThemeLabel()
     themeBtn:SetText("Look: " .. THEME_LABEL[CurrentTheme()])
-    if titleFS then titleFS:SetText(CurrentTheme() == "ledger" and "Merchant Ledger" or "AHWatch") end
+    if titleFS then titleFS:SetText("AHWatch") end
 end
 themeBtn:SetScript("OnClick", function()
     AHWatchDB.theme = THEME_NEXT[CurrentTheme()]
