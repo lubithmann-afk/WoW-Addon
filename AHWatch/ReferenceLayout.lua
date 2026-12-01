@@ -79,7 +79,28 @@ local function Capture(obj)
     saved[obj] = a
 end
 for _, row in ipairs(ui.watchRows or {}) do Capture(row); Capture(row.info); Capture(row.name); Capture(row.age) end
-for _, obj in ipairs({ui.manualBtn, ui.goBtn, ui.resetBtn}) do Capture(obj) end
+for _, obj in ipairs({ui.manualBtn, ui.goBtn, ui.resetBtn}) do Capture(obj) end 
+
+-- Old narrow-window headings and spend controls are anchored into the
+-- watch-list area. Reposition them only for the Ledger theme.
+local labels = {}
+for _, region in ipairs({ main:GetRegions() }) do
+    if region:GetObjectType() == "FontString" then
+        local value = region:GetText()
+        if value == "Watch list:" then
+            labels.watch = region
+        elseif value == "Spend limit:" then
+            labels.spend = region
+            Capture(region)
+        end
+    end
+end
+labels.spent = ui.spendLabel
+local spendEntry = ui.spendInput
+Capture(labels.spent)
+Capture(spendEntry)
+Capture(ui.autoBox)
+
 
 local function Restore(obj)
     local s = saved[obj]
@@ -98,7 +119,7 @@ local bars = {}
 for _, row in ipairs(ui.watchRows or {}) do
     local bg = row:CreateTexture(nil,"ARTWORK")
     bg:SetColorTexture(0.04,0.13,0.06,0.95)
-    bg:SetPoint("BOTTOMLEFT",row,"BOTTOMLEFT",31,1)
+    bg:SetPoint("BOTTOMLEFT",row,"BOTTOMLEFT",33,1)
     bg:SetSize(440,3)
     bg:Hide()
     local fill = row:CreateTexture(nil,"OVERLAY")
@@ -115,12 +136,16 @@ local function SetLayout(on)
         for i, row in ipairs(ui.watchRows or {}) do
             row:SetSize(598, 32)
             row:ClearAllPoints()
-            row:SetPoint("TOPLEFT",main,"TOPLEFT",20,-329-(i-1)*34)
+            row:SetPoint("TOPLEFT",main,"TOPLEFT",20,-342-(i-1)*32)
             row.name:SetWidth(300)
+            row.name:ClearAllPoints()
+            row.name:SetPoint("TOPLEFT",row,"TOPLEFT",33,-2)
             row.info:SetWidth(475)
+            row.info:ClearAllPoints()
+            row.info:SetPoint("TOPLEFT",row,"TOPLEFT",33,-16)
             row.age:SetWidth(94)
             row.age:ClearAllPoints()
-            row.age:SetPoint("TOPRIGHT",row,"TOPRIGHT",-60,-2)
+            row.age:SetPoint("TOPRIGHT",row,"TOPRIGHT",-60,-3)
         end
         if ui.manualBtn then
             ui.manualBtn:SetWidth(288)
@@ -132,11 +157,28 @@ local function SetLayout(on)
             ui.goBtn:ClearAllPoints()
             ui.goBtn:SetPoint("BOTTOMLEFT",main,"BOTTOMLEFT",330,38)
         end
+        if labels.spend then
+            labels.spend:ClearAllPoints()
+            labels.spend:SetPoint("TOPLEFT",main,"TOPLEFT",22,-583)
+        end
+        if labels.spent then
+            labels.spent:ClearAllPoints()
+            labels.spent:SetPoint("TOPLEFT",main,"TOPLEFT",22,-621)
+        end
+        if spendEntry then
+            spendEntry:ClearAllPoints()
+            spendEntry:SetPoint("TOPLEFT",main,"TOPLEFT",22,-600)
+        end
+        if ui.autoBox then
+            ui.autoBox:ClearAllPoints()
+            ui.autoBox:SetPoint("TOPLEFT",main,"TOPLEFT",525,-313)
+        end
         if ui.resetBtn then
             ui.resetBtn:ClearAllPoints()
             ui.resetBtn:SetPoint("TOPLEFT",main,"TOPLEFT",530,-598)
         end
     end
+    if labels.watch then labels.watch:SetShown(not on) end
     design:SetShown(on)
     for _, obj in ipairs(paint) do obj:SetShown(on) end
     for row, bar in pairs(bars) do
