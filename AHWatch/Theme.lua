@@ -620,6 +620,16 @@ function ns.LayoutLedger(enabled)
         state.panel:SetPoint("TOPLEFT", main, "TOPLEFT", 368, -40)
         state.panel:SetPoint("BOTTOMRIGHT", main, "BOTTOMRIGHT", -12, 12)
         state.panel:SetColorTexture(0.12, 0.075, 0.044, 0.92)
+        -- Subtle inset panels give the legacy left-column controls a
+        -- coherent Ledger look without relocating individual buy widgets.
+        state.watchBoard = main:CreateTexture(nil, "BACKGROUND", nil, -2)
+        state.watchBoard:SetPoint("TOPLEFT", main, "TOPLEFT", 12, -312)
+        state.watchBoard:SetSize(335, 217)
+        state.watchBoard:SetColorTexture(0.13, 0.075, 0.038, 0.42)
+        state.headerBoard = main:CreateTexture(nil, "BACKGROUND", nil, -2)
+        state.headerBoard:SetPoint("TOPLEFT", main, "TOPLEFT", 12, -52)
+        state.headerBoard:SetSize(335, 242)
+        state.headerBoard:SetColorTexture(0.25, 0.135, 0.060, 0.18)
     end
     local state = ns.ledgerLayout
     main:SetSize(enabled and 720 or 360, 716)
@@ -638,6 +648,8 @@ function ns.LayoutLedger(enabled)
     end
     state.divider:SetShown(enabled)
     state.panel:SetShown(enabled)
+    state.watchBoard:SetShown(enabled)
+    state.headerBoard:SetShown(enabled)
     if ns.SetGraphEmbedded then ns.SetGraphEmbedded(enabled) end
     if enabled then
         -- A saved narrow-frame position can otherwise push the wider window off screen.
