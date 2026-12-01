@@ -61,15 +61,15 @@ Panel(662, 42, 356, 662)
 
 -- Parchment textures sit above the solid dark panel fills, not over controls.
 -- They are intentionally tinted and translucent so WoW's golden text stays clear.
-Art(20, 50, 330, 242, "parchment_panel", 0.42, {0.49,0.42,0.32})
-Art(380, 65, 257, 220, "ledger_ruled_page", 0.42, {0.49,0.42,0.33})
-Art(20, 315, 617, 246, "ledger_ruled_page", 0.32, {0.46,0.38,0.29})
-Art(20, 581, 617, 50, "torn_parchment_strip", 0.35, {0.50,0.41,0.30})
-Art(20, 647, 617, 50, "parchment_panel", 0.25, {0.42,0.34,0.27})
-Art(674, 50, 332, 650, "dark_chart_panel", 0.45, {0.75,0.65,0.55})
+Art(20, 50, 330, 242, "parchment_panel", 0.72, {0.72,0.61,0.47})
+Art(380, 65, 257, 220, "ledger_ruled_page", 0.67, {0.65,0.56,0.43})
+Art(20, 315, 617, 246, "ledger_ruled_page", 0.55, {0.64,0.52,0.39})
+Art(20, 581, 617, 50, "torn_parchment_strip", 0.60, {0.64,0.51,0.38})
+Art(20, 647, 617, 50, "parchment_panel", 0.46, {0.56,0.46,0.36})
+Art(674, 50, 332, 650, "dark_chart_panel", 0.62, {0.87,0.78,0.69})
 -- Torn side edges and flourishes lend a physical ledger quality.
-Art(18, 322, 20, 237, "torn_edge_left", 0.35, {0.64,0.48,0.32})
-Art(619, 322, 18, 237, "torn_edge_right", 0.35, {0.64,0.48,0.32})
+Art(18, 322, 20, 237, "torn_edge_left", 0.68, {0.82,0.65,0.45})
+Art(619, 322, 18, 237, "torn_edge_right", 0.68, {0.82,0.65,0.45})
 Art(20, 531, 615, 28, "gold_divider", 0.45, {0.80,0.68,0.45})
 Art(600, 19, 34, 34, "gold_corner", 0.8, {0.80,0.75,0.60})
 
