@@ -2033,15 +2033,15 @@ themeBtn:SetSize(108, 20)
 themeBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 10)
 themeBtn:SetNormalFontObject(GameFontNormalSmall)
 themeBtn:SetHighlightFontObject(GameFontHighlightSmall)
-local THEME_NEXT = { classic = "backpack", backpack = "classic" }
-local THEME_LABEL = { classic = "Classic", backpack = "Backpack" }
+local THEME_NEXT = { classic = "backpack", backpack = "ledger", ledger = "classic" }
+local THEME_LABEL = { classic = "Classic", backpack = "Backpack", ledger = "Ledger" }
 local function CurrentTheme()
     local value = AHWatchDB and AHWatchDB.theme
-    return THEME_LABEL[value] and value or "backpack"
+    return THEME_LABEL[value] and value or "ledger"
 end
 local function ThemeLabel()
     themeBtn:SetText("Look: " .. THEME_LABEL[CurrentTheme()])
-    if titleFS then titleFS:SetText("AHWatch") end
+    if titleFS then titleFS:SetText(CurrentTheme() == "ledger" and "Merchant Ledger" or "AHWatch") end
 end
 themeBtn:SetScript("OnClick", function()
     AHWatchDB.theme = THEME_NEXT[CurrentTheme()]
@@ -2051,6 +2051,7 @@ end)
 themeBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText("Appearance")
+    GameTooltip:AddLine("Ledger: parchment, wood and gold merchant look.", 1, 0.88, 0.6, true)
     GameTooltip:AddLine("Backpack: warm gold-bordered bag style.", 1, 0.88, 0.6, true)
     GameTooltip:AddLine("Classic: the original WoW window style.", 1, 1, 1, true)
     GameTooltip:Show()
