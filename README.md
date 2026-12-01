@@ -25,3 +25,9 @@ Bump `## Version:` in `AHWatch/AHWatch.toc` and push to `main`. Everyone's copy 
 - Existing main content layout is preserved in this first visual test; the full two-column re-layout is not yet implemented.
 - Caveat: commodity price-level aggregation does not identify individual sellers, so this does not guarantee avoiding an owned 1-unit listing at the same price.
 - Test on a character with limited gold and confirm the server's purchase semantics before merging.
+
+## AHWatch 1.39 — integrated Ledger layout
+
+Selecting **Ledger** now uses a 720×716 parent window: existing search, watch list, spend limits, and the manual Buy buttons stay in the left column, with the live Price History panel docked inside the right column. The interface uses a dark, opaque parchment-and-wood palette with gold dividers and inset watch/search areas. Selecting **Classic** or **Backpack** restores the original narrow window and detachable graph. No changes were made to order sizing, pricing checks, saved data, or buying automation.
+
+**Testing note:** This is the first wide-layout build and still needs in-game validation on different UI scales. If your screen is small, try reducing UI scale in AHWatch settings, or switch to Classic/Backpack. Existing saved window positions may need dragging after widening.

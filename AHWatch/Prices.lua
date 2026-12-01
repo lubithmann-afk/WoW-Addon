@@ -803,6 +803,11 @@ showPricesBtn:SetFrameLevel(main:GetFrameLevel() + 60)
 showPricesBtn:Hide()
 
 local function SetGraphShown(show)
+    if ns.graphEmbedded then
+        g:Show()
+        showPricesBtn:Hide()
+        return
+    end
     if type(AHWatchDB) == "table" then AHWatchDB.graphHidden = (not show) or nil end
     g:SetShown(show)
     showPricesBtn:SetShown(not show)
@@ -829,6 +834,25 @@ hideBtn:HookScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 hideBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
+-- Ledger view docks the existing real-time Price History inside the wide
+-- parent. The ordinary independent pane returns for Classic/Backpack.
+function ns.SetGraphEmbedded(embedded)
+    ns.graphEmbedded = embedded and true or false
+    g:ClearAllPoints()
+    if embedded then
+        g:SetSize(334, 610)
+        g:SetPoint("TOPLEFT", main, "TOPLEFT", 367, -40)
+        g:Show()
+    else
+        g:SetSize(340, 515)
+        g:SetPoint("TOPLEFT", main, "TOPRIGHT", 2, 0)
+        g:SetShown(not (AHWatchDB and AHWatchDB.graphHidden))
+    end
+    hideBtn:SetShown(not embedded)
+    showPricesBtn:SetShown(not embedded and AHWatchDB and AHWatchDB.graphHidden and true or false)
+end
+
 if not g.TitleText then
     local bg = g:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()

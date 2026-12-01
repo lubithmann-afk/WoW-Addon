@@ -571,6 +571,92 @@ local function Walk(fr)
     end
 end
 
+-- Keep the original 360px controls intact in a dedicated left column.
+-- Reanchor only elements that explicitly point at the main frame, so a
+-- wider Ledger does not move right-aligned controls into the chart column.
+-- Cache anchors for lossless switching to Classic/Backpack.
+function ns.LayoutLedger(enabled)
+    local main = _G.AHWatchFrame
+    if not main then return end
+    if not ns.ledgerLayout then
+        ns.ledgerLayout = { anchors = {} }
+        local state = ns.ledgerLayout
+        state.left = CreateFrame("Frame", nil, main)
+        state.left:SetSize(360, 716)
+        state.left:SetPoint("TOPLEFT", main, "TOPLEFT", 0, 0)
+        state.left:EnableMouse(false)
+        local function Capture(obj)
+            if obj == state.left or obj == _G.AHWatchGraphFrame then return end
+            if not obj.GetNumPoints then return end
+            local points = {}
+            for i = 1, obj:GetNumPoints() do
+                local a, rel, b, x, y = obj:GetPoint(i)
+                if rel == main then
+                    points[#points + 1] = { i, a, b, x or 0, y or 0 }
+                end
+            end
+            if #points > 0 then
+                -- Save every anchor to preserve mixed relative-point layouts.
+                local originals = {}
+                for i = 1, obj:GetNumPoints() do
+                    local a, rel, b, x, y = obj:GetPoint(i)
+                    originals[#originals + 1] = { a, rel, b, x or 0, y or 0 }
+                end
+                state.anchors[obj] = originals
+            end
+        end
+        for _, obj in ipairs({ main:GetChildren() }) do Capture(obj) end
+        -- Only relocate original text regions, not the frame-wide
+        -- background/border textures injected by the active theme.
+        for _, obj in ipairs({ main:GetRegions() }) do
+            if obj:GetObjectType() == "FontString" then Capture(obj) end
+        end
+        state.divider = main:CreateTexture(nil, "BORDER", nil, 3)
+        state.divider:SetPoint("TOPLEFT", main, "TOPLEFT", 360, -36)
+        state.divider:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", 360, 21)
+        state.divider:SetWidth(3)
+        state.divider:SetColorTexture(0.91, 0.68, 0.25, 1)
+        state.panel = main:CreateTexture(nil, "BACKGROUND", nil, -3)
+        state.panel:SetPoint("TOPLEFT", main, "TOPLEFT", 368, -40)
+        state.panel:SetPoint("BOTTOMRIGHT", main, "BOTTOMRIGHT", -12, 12)
+        state.panel:SetColorTexture(0.12, 0.075, 0.044, 0.92)
+        -- Subtle inset panels give the legacy left-column controls a
+        -- coherent Ledger look without relocating individual buy widgets.
+        state.watchBoard = main:CreateTexture(nil, "BACKGROUND", nil, -2)
+        state.watchBoard:SetPoint("TOPLEFT", main, "TOPLEFT", 12, -312)
+        state.watchBoard:SetSize(335, 217)
+        state.watchBoard:SetColorTexture(0.13, 0.075, 0.038, 0.42)
+        state.headerBoard = main:CreateTexture(nil, "BACKGROUND", nil, -2)
+        state.headerBoard:SetPoint("TOPLEFT", main, "TOPLEFT", 12, -52)
+        state.headerBoard:SetSize(335, 242)
+        state.headerBoard:SetColorTexture(0.25, 0.135, 0.060, 0.18)
+    end
+    local state = ns.ledgerLayout
+    main:SetSize(enabled and 720 or 360, 716)
+    for obj, anchors in pairs(state.anchors) do
+        if obj.ClearAllPoints then
+            obj:ClearAllPoints()
+            for _, p in ipairs(anchors) do
+                obj:SetPoint(p[1], (enabled and p[2] == main) and state.left or p[2], p[3], p[4], p[5])
+            end
+        end
+    end
+    -- Keep the actual close control on the overall frame's top-right corner.
+    if main.CloseButton and enabled then
+        main.CloseButton:ClearAllPoints()
+        main.CloseButton:SetPoint("TOPRIGHT", main, "TOPRIGHT", -3, -3)
+    end
+    state.divider:SetShown(enabled)
+    state.panel:SetShown(enabled)
+    state.watchBoard:SetShown(enabled)
+    state.headerBoard:SetShown(enabled)
+    if ns.SetGraphEmbedded then ns.SetGraphEmbedded(enabled) end
+    if enabled then
+        -- A saved narrow-frame position can otherwise push the wider window off screen.
+        main:SetClampedToScreen(true)
+    end
+end
+
 function ns.ApplyTheme(name)
     mode = PALETTES[name] and name or "classic"
     C = PALETTES[mode] or PALETTES.backpack
@@ -581,6 +667,7 @@ function ns.ApplyTheme(name)
             Walk(fr)
         end
     end
+    ns.LayoutLedger(mode == "ledger")
     if ns.SkinSellPanel then ns.SkinSellPanel(skinned(), mode) end
     if ns.RefreshCoinIcons then ns.RefreshCoinIcons() end
     if ns.ThemeLabel then ns.ThemeLabel() end
